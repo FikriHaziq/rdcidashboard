@@ -14,6 +14,7 @@ use App\Http\Controllers\DanaRU\CadanganAgihanController;
 use App\Http\Controllers\DanaRU\FinancialController;
 use App\Http\Controllers\DanaRU\AgihanController;
 use App\Http\Controllers\DanaRU\SearchController;
+use App\Http\Controllers\DanaRU\LogController as DruLogController;
 use App\Http\Controllers\DanaRU\MaintenanceController;
 use App\Http\Controllers\DanaRU\DashboardController as DruDashboardController;
 use App\Http\Controllers\DanaRU\MasterlistController as DruMasterlistController;
@@ -273,6 +274,8 @@ Route::name("dana-ru.")->prefix("dana-ru")->middleware('auth')->group(function (
         Route::name('kpi-update')->post('/kpi-update/{plan_id}', [AgihanController::class, 'kpiUpdate']);
         Route::name('expenses-record')->get('/expenses-record/{plan_id}', [AgihanController::class, 'expensesRecord']);
     });
+
+    Route::name('log.show')->get('/log/{approval_app_id}', [DruLogController::class, 'show'])->whereNumber('approval_app_id');
 
     Route::name('carian.')->prefix('carian')->middleware('dru-access')->group(function(){
         Route::name('index')->get('/', [SearchController::class, 'index']);

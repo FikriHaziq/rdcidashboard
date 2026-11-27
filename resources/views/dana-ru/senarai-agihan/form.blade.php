@@ -46,7 +46,7 @@
                                 </td>
                                 <td class="text-nowrap">{{ $log->comment }}</td>
                                 <td class="text-nowrap">{{ strtoupper($log->user->name) }}</td>
-                                <td class="text-nowrap">{{ date($log->created_at) }} <button class="btn btn-sm btn-rounded-primary ms-3">View Log</button></td>
+                                <td class="text-nowrap">{{ date($log->created_at) }} <button type="button" class="btn btn-sm btn-rounded-primary ms-3 js-view-log" data-log-url="{{ route('dana-ru.log.show', $log->id, false) }}" data-row-no="{{ $i+1 }}" aria-haspopup="dialog" aria-controls="viewLogModal">View Log</button></td>
                             </tr>
                             @empty
                             <tr class="intro-x bg-gray-300">
@@ -61,6 +61,7 @@
     </div>
 </div>
 
+@include('dana-ru.partials.view-log-modal')
 @endslot
 @push('custom-js')
 @endpush
