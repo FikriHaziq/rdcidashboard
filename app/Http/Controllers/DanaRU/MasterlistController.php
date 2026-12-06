@@ -37,8 +37,12 @@ class MasterlistController extends Controller
         return view('dana-ru.masterlist.allocation', compact('files', 'migration_years'));
     }
 
-    public function allocationYearIndex($year = null, Request $request)
+    public function allocationYearIndex(Request $request, $year = null)
     {
+        // No year in the URL: go to the latest year that has allocation data (or the current year)
+        if ($year === null) {
+            return redirect()->route('dana-ru.masterlist.allocation.year', MasterlistDruAllocation::max('year') ?? date('Y'));
+        }
         $yearOptions = MasterlistDruAllocation::select('year')->distinct()->pluck('year')->toArray();
         $tabung_induk_sql = getMainFundByFormula('mda.project', 'mda.sub_project', 'MYSQL', 'formula_tabung_induk');
         $allocations_year = MasterlistDruYear::from('masterlist_dru_years as mdeu')->select([
@@ -246,8 +250,12 @@ class MasterlistController extends Controller
         return back();
     }
 
-    public function expensesYearIndex($year = null, Request $request)
+    public function expensesYearIndex(Request $request, $year = null)
     {
+        // No year in the URL: go to the latest year that has expenses data (or the current year)
+        if ($year === null) {
+            return redirect()->route('dana-ru.masterlist.expenses.year', MasterlistDruExpenses::max('year') ?? date('Y'));
+        }
         $yearOptions = MasterlistDruYear::select('year')->distinct()->pluck('year')->toArray();
         $expenses_year = MasterlistDruYear::from('masterlist_dru_years as mdeu')->select([
             'mdeu.year','mdeu.main_fund_status',
