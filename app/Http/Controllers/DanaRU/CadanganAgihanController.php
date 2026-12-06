@@ -45,32 +45,36 @@ class CadanganAgihanController extends Controller
         else {
             $plans = getDruPlanList($year);
             $plan_form_raw = null;
+            $cadangan_lists = [];
             $agihan_semula_lists = [];
             $pindahan_lists = [];
+            // One group per plan (oldest first), so the Keseluruhan tables can show each plan with its own subtotal.
+            $groupOf = function ($plan, $plan_form, $label) {
+                return (object)[
+                    "plan_id" => $plan->id,
+                    "plan_date" => $plan->created_at,
+                    "label" => $label . ($plan->created_at ? ' — ' . \Carbon\Carbon::parse($plan->created_at)->format('d/m/Y') : ''),
+                    "plan_forms" => $plan_form ?? collect(),
+                    "total" => collect($plan_form ?? [])->sum('plan_form_amount'),
+                ];
+            };
             foreach ($plans as $key => $plan) {
                 $plan_form = getDistributionFormPlans($year, $plan->id, $plan->type);
                 if(in_array($plan->type, [1,2])){
                     if(!$plan_form_raw)$plan_form_raw = $plan_form;
                     else $plan_form_raw = $plan_form_raw->concat($plan_form);
+                    $label = ($plan->type == 1 && count($cadangan_lists) == 0) ? 'Cadangan Agihan Asal' : 'Cadangan Agihan ' . (count($cadangan_lists) + 1);
+                    $cadangan_lists[] = $groupOf($plan, $plan_form, $label);
                 }
                 else if($plan->type == 3){
-                    $agihan_semula_lists[] = (object)[
-                        "plan_id" => $plan->id,
-                        "plan_date" => $plan->created_at,
-                        "plan_forms" => $plan_form
-                    ];
+                    $agihan_semula_lists[] = $groupOf($plan, $plan_form, 'Agihan Semula ' . (count($agihan_semula_lists) + 1));
                 }
                 else if($plan->type == 4){
-                    $pindahan_lists[] = (object)[
-                        "plan_id" => $plan->id,
-                        "plan_date" => $plan->created_at,
-                        "plan_forms" => $plan_form
-                    ];
+                    $pindahan_lists[] = $groupOf($plan, $plan_form, 'Pindahan ' . (count($pindahan_lists) + 1));
                 }
             }
-            // dd($agihan_semula_lists[0]);
             $plan_forms = $plan_form_raw;
-            return view('dana-ru.cadangan-agihan.keseluruhan', compact('year', 'request', 'plans', 'plan_forms', 'agihan_semula_lists', 'pindahan_lists'));
+            return view('dana-ru.cadangan-agihan.keseluruhan', compact('year', 'request', 'plans', 'plan_forms', 'cadangan_lists', 'agihan_semula_lists', 'pindahan_lists'));
         }
         $plan_forms = null;
         if($plan) $plan_forms = getDistributionFormPlans($year, $plan->id, $plan->type);

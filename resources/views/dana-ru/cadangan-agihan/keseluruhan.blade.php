@@ -45,6 +45,9 @@
                                 Cadangan Agihan
                             </h2>
                         </div>
+                        @if (count($cadangan_lists) > 0)
+                        <p class="mt-4 mb-0 fw-medium">Jumlah keseluruhan ({{ count($cadangan_lists) }} senarai): RM {{ number_format(collect($cadangan_lists)->sum('total'), 2, '.', ',') }}</p>
+                        @endif
                         <div class="intro-y overflow-x-auto mt-8 mt-sm-0">
                             <table class="table table-bordered mt-6 ">
                                 <thead class="table-dark border-b-0">
@@ -58,49 +61,28 @@
                                         <th class="text-nowrap">JENIS AGIHAN</th>
                                         <th class="text-nowrap">CHARGELINE</th>
                                         <th class="text-nowrap">KPI {{ $year }}</th>
-                                        <th class="text-nowrap">PERUNTUKAN AGIHAN 2023</th>
+                                        <th class="text-nowrap">PERUNTUKAN AGIHAN {{ $year }}</th>
                                         <th class="text-nowrap">CATATAN</th>
                                     </tr>
                                 </thead>
+                                @forelse ($cadangan_lists as $group)
+                                    @include('dana-ru.cadangan-agihan.partials.keseluruhan-cadangan-group', ['group' => $group])
+                                @empty
                                 <tbody class="bg-white">
-                                    @forelse ($plan_forms as $i=>$plan_form)
-                                    <tr class="intro-x">
-                                        <td class="text-nowrap">{{ $i+1 }}</td>
-                                        <td class="text-nowrap">{{ $plan_form->mrun_code }}</td>
-                                        <td class="text-nowrap">{{ $plan_form->bpki_code }}</td>
-                                        <td class="text-nowrap">{{ $plan_form->pic_name }}</td>
-                                        <td class="text-nowrap">{!! $plan_form->member_name !!}</td>
-                                        <td class="text-nowrap">{{ $plan_form->ptj }}</td>
-                                        <td class="text-nowrap">{{ strtoupper($plan_form->ddf_title) }} </td>
-                                        <td class="text-nowrap">
-                                            @if($plan_form->ddf_status == 'active')
-                                            Q.{{ getAppendedPtjCode($plan_form->ptj_code, 7) }}.{{ $plan_form->ddf_code }}.{{ getProjectSecondCode($plan_form->ddf_code_2) }}
-                                            @endif
-                                        </td>
-                                        <td class="text-nowrap">
-                                            {!! $plan_form->main_kpi_details !!}
-                                            <br />
-                                            {!! $plan_form->kpi_details !!}
-                                        </td>
-                                        <td class="text-nowrap">RM {{ number_format($plan_form->plan_form_amount, 2, '.', ',') }}</td>
-                                        <td style="min-width: 300px">
-                                            @if($plan_form->main_kpi_remarks || $plan_form->kpi_remarks)
-                                            {!! $plan_form->main_kpi_remarks !!}
-                                            {!! $plan_form->kpi_remarks !!}
-                                            <br /><br />
-                                            @endif
-                                            @if($plan_form->notes)
-                                            <b><u>Catatan Umum: </u></b><br />
-                                            {!! $plan_form->notes !!}
-                                            @endif
-                                        </td>
-                                    </tr>
-                                    @empty
                                     <tr class="intro-x bg-gray-300">
-                                        <td class="text-center" colspan="11">No record.</td>
+                                        <td class="text-center" colspan="11">Tiada rekod.</td>
                                     </tr>
-                                    @endforelse
                                 </tbody>
+                                @endforelse
+                                @if (count($cadangan_lists) > 0)
+                                <tbody class="">
+                                    <tr class="table-dark">
+                                        <td colspan="9" class="text-end fw-bold text-nowrap">JUMLAH KESELURUHAN</td>
+                                        <td class="text-end fw-bold text-nowrap">RM {{ number_format(collect($cadangan_lists)->sum('total'), 2, '.', ',') }}</td>
+                                        <td></td>
+                                    </tr>
+                                </tbody>
+                                @endif
                             </table>
                         </div>
                     </div>
@@ -111,18 +93,18 @@
                                 Cadangan Agihan Semula
                             </h2>
                             <div class="d-flex align-items-center ms-sm-auto mt-3 mt-sm-0">
-                                @if (count($agihan_semula_lists) > 0)
                                 <div class="input-group me-2 me-sm-2">
-                                    <div class="input-group-text bg-theme-1 text-white">SENARAI AGIHAN</div>
+                                    <label for="agihan_semula_list" class="input-group-text bg-theme-1 text-white mb-0">SENARAI AGIHAN</label>
                                     <select id="agihan_semula_list" class="form-select bg-white" onchange="changeAgihanSemula($(this).val())">
+                                        <option value="all">Semua ({{ count($agihan_semula_lists) }} senarai)</option>
                                         @foreach ($agihan_semula_lists as $key => $list)
-                                            <option value="{{ $list->plan_id }}" @if($key == 0) selected @endif>{{ $list->plan_date }}</option>
+                                            <option value="{{ $list->plan_id }}" @if($loop->last) selected @endif>{{ $list->label }}</option>
                                         @endforeach
                                     </select>
                                 </div>
-                                @endif
                             </div>
                         </div>
+                        <p class="mt-4 mb-0 fw-medium as-list-grand d-none">Jumlah keseluruhan ({{ count($agihan_semula_lists) }} senarai): RM {{ number_format(collect($agihan_semula_lists)->sum('total'), 2, '.', ',') }}</p>
                         <div class="intro-y overflow-x-auto mt-8 mt-sm-0">
                             <table class="table table-bordered mt-6 ">
                                 <thead class="table-dark border-b-0">
@@ -136,51 +118,20 @@
                                         <th class="text-nowrap">JENIS AGIHAN</th>
                                         <th class="text-nowrap">CHARGELINE</th>
                                         <th class="text-nowrap">KPI {{ $year }}</th>
-                                        <th class="text-nowrap">PERUNTUKAN AGIHAN 2023</th>
+                                        <th class="text-nowrap">PERUNTUKAN AGIHAN {{ $year }}</th>
                                         <th class="text-nowrap">CATATAN</th>
                                     </tr>
                                 </thead>
-                                @foreach ($agihan_semula_lists as $i=>$list)
-                                <tbody id="as_list_{{ $list->plan_id }}" class="as-list-body bg-white d-none">
-                                    @forelse ($list->plan_forms as $i=>$agihan_semula)
-                                    <tr class="intro-x">
-                                        <td class="text-nowrap">{{ $i+1 }}</td>
-                                        <td class="text-nowrap">{{ $agihan_semula->mrun_code }}</td>
-                                        <td class="text-nowrap">{{ $agihan_semula->bpki_code }}</td>
-                                        <td class="text-nowrap">{{ $agihan_semula->pic_name }}</td>
-                                        <td class="text-nowrap">{!! $agihan_semula->member_name !!}</td>
-                                        <td class="text-nowrap">{{ $agihan_semula->ptj }}</td>
-                                        <td class="text-nowrap">{{ strtoupper($agihan_semula->ddf_title) }} </td>
-                                        <td class="text-nowrap">
-                                            @if($agihan_semula->ddf_status == 'active')
-                                            Q.{{ getAppendedPtjCode($agihan_semula->ptj_code, 7) }}.{{ $agihan_semula->ddf_code }}.{{ getProjectSecondCode($agihan_semula->ddf_code_2) }}
-                                            @endif
-                                        </td>
-                                        <td class="text-nowrap">
-                                            {!! $agihan_semula->main_kpi_details !!}
-                                            <br />
-                                            {!! $agihan_semula->kpi_details !!}
-                                        </td>
-                                        <td class="text-nowrap">RM {{ number_format($agihan_semula->plan_form_amount, 2, '.', ',') }}</td>
-                                        <td style="min-width: 300px">
-                                            @if($agihan_semula->main_kpi_remarks || $agihan_semula->kpi_remarks)
-                                            {!! $agihan_semula->main_kpi_remarks !!}
-                                            {!! $agihan_semula->kpi_remarks !!}
-                                            <br /><br />
-                                            @endif
-                                            @if($agihan_semula->notes)
-                                            <b><u>Catatan Umum: </u></b><br />
-                                            {!! $agihan_semula->notes !!}
-                                            @endif
-                                        </td>
-                                    </tr>
-                                    @empty
-                                    <tr class="intro-x bg-gray-300">
-                                        <td class="text-center" colspan="11">No record.</td>
-                                    </tr>
-                                    @endforelse
-                                </tbody>
+                                @foreach ($agihan_semula_lists as $group)
+                                    @include('dana-ru.cadangan-agihan.partials.keseluruhan-cadangan-group', ['group' => $group, 'groupId' => 'as_list_'.$group->plan_id, 'groupClass' => 'as-list-body d-none'])
                                 @endforeach
+                                <tbody class="as-list-grand d-none">
+                                    <tr class="table-dark">
+                                        <td colspan="9" class="text-end fw-bold text-nowrap">JUMLAH KESELURUHAN</td>
+                                        <td class="text-end fw-bold text-nowrap">RM {{ number_format(collect($agihan_semula_lists)->sum('total'), 2, '.', ',') }}</td>
+                                        <td></td>
+                                    </tr>
+                                </tbody>
                             </table>
                         </div>
                     </div>
@@ -192,18 +143,18 @@
                                 Pindahan
                             </h2>
                             <div class="d-flex align-items-center ms-sm-auto mt-3 mt-sm-0">
-                                @if (count($pindahan_lists) > 0)
                                 <div class="input-group me-2 me-sm-2">
-                                    <div class="input-group-text bg-theme-1 text-white">SENARAI PINDAHAN</div>
+                                    <label for="pindahan_list" class="input-group-text bg-theme-1 text-white mb-0">SENARAI PINDAHAN</label>
                                     <select id="pindahan_list" class="form-select bg-white" onchange="changePindahan($(this).val())">
+                                        <option value="all">Semua ({{ count($pindahan_lists) }} senarai)</option>
                                         @foreach ($pindahan_lists as $key => $list)
-                                            <option value="{{ $list->plan_id }}" @if($key == 0) selected @endif>{{ $list->plan_date }}</option>
+                                            <option value="{{ $list->plan_id }}" @if($loop->last) selected @endif>{{ $list->label }}</option>
                                         @endforeach
                                     </select>
                                 </div>
-                                @endif
                             </div>
                         </div>
+                        <p class="mt-4 mb-0 fw-medium p-list-grand d-none">Jumlah keseluruhan ({{ count($pindahan_lists) }} senarai): RM {{ number_format(collect($pindahan_lists)->sum('total'), 2, '.', ',') }}</p>
                         <div class="intro-y overflow-x-auto mt-8 mt-sm-0">
                             <table class="table table-bordered mt-6 ">
                                 <thead class="table-dark border-b-0">
@@ -215,44 +166,20 @@
                                         <th class="text-nowrap">PTJ (TO)</th>
                                         <th class="text-nowrap">JENIS AGIHAN (TO)</th>
                                         <th class="text-nowrap">CHARGELINE (TO)</th>
-                                        <th class="text-nowrap">PERUNTUKAN AGIHAN 2023</th>
+                                        <th class="text-nowrap">PERUNTUKAN AGIHAN {{ $year }}</th>
                                         <th class="text-nowrap">CATATAN</th>
                                     </tr>
                                 </thead>
-                                @foreach ($pindahan_lists as $i=>$list)
-                                <tbody id="p_list_{{ $list->plan_id }}" class="p-list-body bg-white d-none">
-                                    @forelse ($list->plan_forms as $i=>$plan_form)
-                                    <tr class="intro-x">
-                                        <td class="text-nowrap">{{ $i+1 }}</td>
-                                        <td class="text-nowrap">{{ $plan_form->ptjf }}</td>
-                                        <td class="text-nowrap">{{ strtoupper($plan_form->ddff_title) }} </td>
-                                        <td class="text-nowrap">
-                                            @if($plan_form->ddff_status == 'active')
-                                            Q.{{ getAppendedPtjCode($plan_form->ptjf_code, 7) }}.{{ $plan_form->ddff_code }}.{{ getProjectSecondCode($plan_form->ddff_code_2) }}
-                                            @endif
-                                        </td>
-                                        <td class="text-nowrap">{{ $plan_form->ptjt }}</td>
-                                        <td class="text-nowrap">{{ strtoupper($plan_form->ddft_title) }} </td>
-                                        <td class="text-nowrap">
-                                            @if($plan_form->ddft_status == 'active')
-                                            Q.{{ getAppendedPtjCode($plan_form->ptjt_code, 7) }}.{{ $plan_form->ddft_code }}.{{ getProjectSecondCode($plan_form->ddft_code_2) }}
-                                            @endif
-                                        </td>
-                                        <td class="text-nowrap">RM {{ number_format($plan_form->plan_form_amount, 2, '.', ',') }}</td>
-                                        <td style="min-width: 300px">
-                                            @if($plan_form->notes)
-                                            <b><u>Catatan Umum: </u></b><br />
-                                            {!! $plan_form->notes !!}
-                                            @endif
-                                        </td>
-                                    </tr>
-                                    @empty
-                                    <tr class="intro-x bg-gray-300">
-                                        <td class="text-center" colspan="11">No record.</td>
-                                    </tr>
-                                    @endforelse
-                                </tbody>
+                                @foreach ($pindahan_lists as $group)
+                                    @include('dana-ru.cadangan-agihan.partials.keseluruhan-pindahan-group', ['group' => $group, 'groupId' => 'p_list_'.$group->plan_id, 'groupClass' => 'p-list-body d-none'])
                                 @endforeach
+                                <tbody class="p-list-grand d-none">
+                                    <tr class="table-dark">
+                                        <td colspan="7" class="text-end fw-bold text-nowrap">JUMLAH KESELURUHAN</td>
+                                        <td class="text-end fw-bold text-nowrap">RM {{ number_format(collect($pindahan_lists)->sum('total'), 2, '.', ',') }}</td>
+                                        <td></td>
+                                    </tr>
+                                </tbody>
                             </table>
                         </div>
                     </div>
@@ -322,14 +249,20 @@
     $('#agihan_semula_list').trigger('change');
     $('#pindahan_list').trigger('change');
 
+    // "all" shows every plan with its subtotal plus the grand total; otherwise only the chosen plan.
+    function showPlanGroup(bodyClass, idPrefix, grandClass, plan_id) {
+        var all = plan_id === 'all';
+        $("." + bodyClass).toggleClass('d-none', !all);
+        $("." + grandClass).toggleClass('d-none', !all);
+        if (!all) $("#" + idPrefix + plan_id).removeClass('d-none');
+    }
+
     function changeAgihanSemula(plan_id) {
-        $(".as-list-body").addClass('d-none');
-        $("#as_list_"+plan_id).removeClass('d-none');
+        showPlanGroup('as-list-body', 'as_list_', 'as-list-grand', plan_id);
     }
 
     function changePindahan(plan_id) {
-        $(".p-list-body").addClass('d-none');
-        $("#p_list_"+plan_id).removeClass('d-none');
+        showPlanGroup('p-list-body', 'p_list_', 'p-list-grand', plan_id);
     }
 </script>   
 @endpush
