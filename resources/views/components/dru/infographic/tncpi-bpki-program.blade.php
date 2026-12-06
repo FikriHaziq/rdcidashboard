@@ -56,13 +56,13 @@
         </div>
     </div>
 </div>
+@include('dana-ru.partials.datatables')
 @push('custom-js')
 @parent
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-<script src="https://cdn.datatables.net/1.12.0/js/jquery.dataTables.min.js"></script>
 <script>
     var chart_data = {!! json_encode($chart_data) !!};
-    $('#file-table').DataTable({
+    initDruTable('#file-table', {
         "bLengthChange": false,
         "bFilter": false,
         "bInfo": false

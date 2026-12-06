@@ -1,9 +1,9 @@
 @component("layouts.app")
 @slot("module") Maintenance @endslot
 @slot("submodule") Tabung Agihan @endslot
+@include('dana-ru.partials.datatables')
 @push('custom-css')
 <link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
-<link href="https://cdn.datatables.net/2.0.5/css/dataTables.dataTables.min.css" rel="stylesheet">
 @endpush
 @slot("content")
 <x-title >Tabung Agihan</x-title>
@@ -50,9 +50,9 @@
 </div>
 @endslot
 @push('custom-js')
-<script src="https://cdn.datatables.net/2.0.5/js/dataTables.min.js"></script>
 <script>
-    $('#datatable').DataTable({
+    initDruTable('#datatable', {
+        dru: {selects: {"draft": [{label: "Draft", value: "^1$", regex: true}, {label: "Done", value: "^0$", regex: true}], "status_label": [{label: "Active", value: "^active$", regex: true}, {label: "Not Active", value: "^not-active$", regex: true}, {label: "Temporary", value: "^temp$", regex: true}]}},
         processing: true,
         serverSide: true,
         ajax: {

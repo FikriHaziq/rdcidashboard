@@ -1,9 +1,9 @@
 @component("layouts.app")
 @slot("module") Maintenance @endslot
 @slot("submodule") Asas Agihan @endslot
+@include('dana-ru.partials.datatables')
 @push('custom-css')
 <link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
-<link href="https://cdn.datatables.net/2.0.5/css/dataTables.dataTables.min.css" rel="stylesheet">
 @endpush
 @slot("content")
 <x-title >Asas Agihan</x-title>
@@ -34,10 +34,10 @@
 </div>
 @endslot
 @push('custom-js')
-<script src="https://cdn.datatables.net/2.0.5/js/dataTables.min.js"></script>
 <script src="https://unpkg.com/tippy.js@6"></script>
 <script>
-    $('#datatable').DataTable({
+    initDruTable('#datatable', {
+        dru: {selects: {"status_label": [{label: "Active", value: "^Y$", regex: true}, {label: "Not Active", value: "^N$", regex: true}]}},
         processing: true,
         serverSide: true,
         ajax: {

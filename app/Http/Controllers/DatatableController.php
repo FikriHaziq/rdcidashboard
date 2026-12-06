@@ -3,12 +3,83 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
 use App\Models\User;
 
 class DatatableController extends Controller
 {
+    // Most rows an "export all" (length=-1) of Carian Perbelanjaan returns; the response then has "capped": true
+    public const EXPORT_CAP = 50000;
+
+    /**
+     * Per-column filters for collection tables (yajra's filterColumn() only works on query tables).
+     * $filters: [column name as sent by the table => fn($row, string $keyword): bool]. The rows that pass are kept,
+     * and that column's keyword is cleared from the request so yajra does not filter the raw field again.
+     * Returns the filtered rows and the row count before filtering (pass it to setTotalRecords()).
+     */
+    private static function filterCollectionColumns(Collection $rows, array $filters): array
+    {
+        $total = $rows->count();
+        $columns = request()->input('columns');
+        if (!is_array($columns)) return [$rows, $total];
+
+        foreach ($columns as $i => $column) {
+            $name = $column['name'] ?? null;
+            $keyword = trim((string)($column['search']['value'] ?? ''));
+            if (!is_string($name) || !isset($filters[$name]) || $keyword === '') continue;
+            if (($column['searchable'] ?? 'true') !== 'true') continue;
+            $rows = $rows->filter(fn ($row) => $filters[$name]($row, $keyword))->values();
+            $columns[$i]['search']['value'] = '';
+        }
+        request()->merge(['columns' => $columns]);
+        return [$rows, $total];
+    }
+
+    // Case-insensitive "contains" over any of the given values
+    private static function containsAny(string $keyword, array $values): bool
+    {
+        $keyword = mb_strtolower($keyword);
+        foreach ($values as $value) {
+            if ($value !== null && $value !== '' && str_contains(mb_strtolower((string)$value), $keyword)) return true;
+        }
+        return false;
+    }
+
+    // Amount filter that matches what users see: "3000", "3,000", "-3,000.00" (commas/spaces ignored, compared on the number)
+    private static function amountMatches($amount, string $keyword): bool
+    {
+        $plain = str_replace([',', ' '], '', $keyword);
+        if ($plain !== '' && preg_match('/^-?\d*\.?\d*$/', $plain)) {
+            return str_contains(sprintf('%.2f', (float)$amount), $plain);
+        }
+        return str_contains(number_format((float)$amount, 2), $keyword);
+    }
+
+    /**
+     * Matches a code => label list (allocationTypes(), planTypes()) against a column keyword:
+     * "3" or "^3$" = that code, "^Agihan Semula$" = that exact label, other text = labels containing it.
+     * Returns the matching codes.
+     */
+    private static function matchLabelCodes(array $labels, string $keyword): array
+    {
+        $exact = (bool)preg_match('/^\^(.*)\$$/', $keyword, $m);
+        $value = mb_strtolower(trim($exact ? $m[1] : $keyword));
+        $codes = [];
+        foreach ($labels as $code => $label) {
+            $label = mb_strtolower($label);
+            if ($value === (string)$code || ($exact ? $label === $value : str_contains($label, $value))) $codes[] = $code;
+        }
+        return $codes;
+    }
+
+    // Escapes LIKE wildcards so a keyword is matched literally
+    private static function likeEscape(string $value): string
+    {
+        return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value);
+    }
+
     public static function allocations($year)
     {
         $tabung_induk_sql = getMainFundByFormula('mda.project', 'mda.sub_project', 'MYSQL', 'formula_tabung_induk');
@@ -27,6 +98,7 @@ class DatatableController extends Controller
                 'dmf.status as dmf_status',
                 'f.id as f_id',
                 'f.original_code as f_original_code',
+                'f.parameter_name as f_name',
                 'mda.project',
                 'mda.sub_project',
                 'mda.jenis_agihan',
@@ -48,8 +120,14 @@ class DatatableController extends Controller
                 $join->on('b.id', '=', 'mda.bpki_id');
             })
             ->where('mda.year', $year);
-        $query = $query->get();
+        // AMOUNT is shown formatted ("-3,000.00"): match typed values on the number
+        [$query, $total] = self::filterCollectionColumns($query->get(), [
+            'amount' => fn ($row, $keyword) => self::amountMatches($row->amount, $keyword),
+            // FAKULTI shows the PTJ full code (J100000): match that, the short code (J10) or the PTJ name (SPS)
+            'f_original_code' => fn ($row, $keyword) => self::containsAny($keyword, [$row->ptj_fullcode, $row->ptj_code, $row->f_name]),
+        ]);
         return DataTables::of($query)
+            ->setTotalRecords($total)
             ->addIndexColumn()
             ->addColumn('tabung_induk', function ($row) {
                 $text_color = 'text-theme-6';
@@ -85,6 +163,7 @@ class DatatableController extends Controller
                 'dmf.status as dmf_status',
                 'f.id as f_id',
                 'f.original_code as f_original_code',
+                'f.parameter_name as f_name',
                 'mde.project',
                 'mde.sub_project',
                 'mde.sodo_long as sodo',
@@ -101,8 +180,12 @@ class DatatableController extends Controller
                 $join->on('f.original_code', '=', 'mde.ptj');
             })
             ->where('mde.year', $year);
-        $query = $query->get();
+        // FAKULTI shows the PTJ full code (J100000): match that, the short code (J10) or the PTJ name (SPS)
+        [$query, $total] = self::filterCollectionColumns($query->get(), [
+            'f_original_code' => fn ($row, $keyword) => self::containsAny($keyword, [$row->ptj_fullcode, $row->ptj, $row->f_name]),
+        ]);
         return DataTables::of($query)
+            ->setTotalRecords($total)
             ->addIndexColumn()
             ->addColumn('tabung_induk', function ($row) {
                 $text_color = 'text-theme-6';
@@ -140,8 +223,13 @@ class DatatableController extends Controller
             ->leftJoin('parameters AS b', function ($join){
                 $join->on('b.id', '=', 'dmf.bpki_id')->where('b.active', 'Y');
             });
-        $query = $query->get();
+        // YEAR shows "ALL" for apply_to_all funds: "ALL" finds them, and a year finds that year plus the apply_to_all funds (they apply to every year)
+        [$query, $total] = self::filterCollectionColumns($query->get(), [
+            'year' => fn ($row, $keyword) => self::containsAny($keyword, [$row->apply_to_all ? 'ALL' : $row->year])
+                || ($row->apply_to_all && ctype_digit($keyword)),
+        ]);
         return DataTables::of($query)
+            ->setTotalRecords($total)
             ->addIndexColumn()
             ->addColumn('applied_year', function ($row) {
                 if($row->apply_to_all) $html = '<div class="bg-gray-600 rounded-pill justify-content-center fs-xs text-white d-flex align-items-center px-2 ms-1">ALL</div>';
@@ -243,6 +331,7 @@ class DatatableController extends Controller
                 'f.id as f_id',
                 'f.code as f_code',
                 'f.code as f_original_code',
+                'f.parameter_name as f_name',
                 'ddf.is_draft as ddf_is_draft',
                 'ddf.status as ddf_status',
                 'ddf.created_at as ddf_created_at',
@@ -260,8 +349,12 @@ class DatatableController extends Controller
             ->leftJoin('parameters AS b', function ($join){
                 $join->on('b.id', '=', 'ddf.bpki_id')->where('b.active', 'Y');
             });
-        $query = $query->get();
+        // FAKULTI shows the PTJ full code (J100000): match that, the short code (J10) or the PTJ name/code (SPS, FC10)
+        [$query, $total] = self::filterCollectionColumns($query->get(), [
+            'f_original_code' => fn ($row, $keyword) => self::containsAny($keyword, [$row->ptj_fullcode, $row->ddf_faculty_code, $row->f_name, $row->f_code]),
+        ]);
             return DataTables::of($query)
+            ->setTotalRecords($total)
             ->addIndexColumn()
             ->addColumn('draft', function ($row) {
                 if($row->ddf_is_draft) $html = '<div class="bg-warning bg-opacity-60 rounded-pill justify-content-center fs-xs text-white d-flex align-items-center px-2 ms-1">Draft</div>';
@@ -478,6 +571,11 @@ class DatatableController extends Controller
             ->filterColumn('kod', function ($query, $keyword) {
                 $query->whereRaw("CONCAT(mda.project, '.', mda.sub_project) LIKE ?", ['%'.$keyword.'%']);
             })
+            // JENIS shows the type label: match the label ("Semula"), the exact label ("^Agihan Semula$") or the code ("3")
+            ->filterColumn('mda.type', function ($query, $keyword) use ($types) {
+                $codes = self::matchLabelCodes($types, $keyword);
+                $codes ? $query->whereIn('mda.type', $codes) : $query->whereRaw('1 = 0');
+            })
             ->orderColumn('kod', 'mda.project $1, mda.sub_project $1')
             ->rawColumns(['tabung_induk', 'type_label', 'faculty_short', 'mda_amount'])
             ->with('summary', $summary)
@@ -536,7 +634,13 @@ class DatatableController extends Controller
             'mde.amount',
         ]);
 
-        return DataTables::of($query)
+        // Filtering, ordering and paging all run in SQL. "Export all" (length=-1) would otherwise load every matching row
+        // (all 245k use about 1.6 GB), so it is served as one page of at most EXPORT_CAP rows; recordsFiltered stays the real count.
+        $length = (int)request()->input('length', 10);
+        $export = $length < 0 || $length > self::EXPORT_CAP;
+        if ($export) request()->merge(['start' => 0, 'length' => self::EXPORT_CAP]);
+
+        $response = DataTables::of($query)
             ->addIndexColumn()
             ->addColumn('period', function ($row) {
                 return '<span class="fw-medium">'.date('M', mktime(0, 0, 0, $row->month, 1)).'</span> '.$row->year;
@@ -565,6 +669,16 @@ class DatatableController extends Controller
             ->rawColumns(['period', 'tabung_induk_label', 'faculty_short', 'mde_amount'])
             ->with('summary', $summary)
             ->make(true);
+
+        if ($export) {
+            // "capped": true when more rows matched than were returned (data has EXPORT_CAP rows, recordsFiltered has the full count)
+            // Appended to the JSON text: decoding and re-encoding up to 50k rows would add ~100 MB just for two fields
+            $json = $response->getContent();
+            $filtered = preg_match('/"recordsFiltered":(\d+)/', $json, $m) ? (int)$m[1] : 0;
+            $extra = ',"capped":'.($filtered > self::EXPORT_CAP ? 'true' : 'false').',"cap":'.self::EXPORT_CAP;
+            $response->setContent(substr($json, 0, strrpos($json, '}')).$extra.'}');
+        }
+        return $response;
     }
 
     public static function expensesRecord($year, $ptj, $code, $code_2)
@@ -719,6 +833,23 @@ class DatatableController extends Controller
             })
             ->filterColumn('project', function ($query, $keyword) {
                 $query->whereRaw("CONCAT(ddf.title, ' ', ddf.code, '.', ddf.code_2) LIKE ?", ['%'.$keyword.'%']);
+            })
+            // PTJ shows the name and the code ("RMC" over "J13"): every word typed must match one of them
+            ->filterColumn('ptj.parameter_name', function ($query, $keyword) {
+                foreach (preg_split('/\s+/', trim($keyword), -1, PREG_SPLIT_NO_EMPTY) as $word) {
+                    $query->whereRaw("CONCAT_WS(' ', ptj.parameter_name, ptj.original_code) LIKE ?", ['%'.self::likeEscape($word).'%']);
+                }
+            })
+            // JENIS shows the plan type label: label text, exact label ("^Agihan Tambahan$") or code ("2")
+            ->filterColumn('plan.type', function ($query, $keyword) use ($types) {
+                $codes = self::matchLabelCodes($types, $keyword);
+                $codes ? $query->whereIn('plan.type', $codes) : $query->whereRaw('1 = 0');
+            })
+            // STATUS shows status.description, else status.name, else "Draft" (same as status_label below)
+            ->filterColumn('plan.status', function ($query, $keyword) {
+                $label = "COALESCE(NULLIF(status.description, ''), NULLIF(status.name, ''), 'Draft')";
+                if (preg_match('/^\^(.*)\$$/', $keyword, $m)) $query->whereRaw("$label = ?", [$m[1]]);
+                else $query->whereRaw("$label LIKE ?", ['%'.self::likeEscape($keyword).'%']);
             })
             ->orderColumn('project', 'ddf.title $1')
             ->rawColumns(['type_label', 'status_label', 'project', 'pic_label', 'ptj_label', 'ref_label', 'pf_amount', 'action'])

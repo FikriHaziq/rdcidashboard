@@ -1,8 +1,8 @@
 @component("layouts.app")
 @slot("module") Carian @endslot
 @slot("submodule") Allocation @endslot
+@include('dana-ru.partials.datatables')
 @push('custom-css')
-<link href="https://cdn.datatables.net/2.0.5/css/dataTables.dataTables.min.css" rel="stylesheet">
 <link href="{{ asset('theme/css/dashboard.css') }}?v=5" rel="stylesheet" />
 @endpush
 @slot("content")
@@ -150,11 +150,16 @@
     </div>
 </div>
 @endslot
+@php
+    // Select options for the JENIS column filter: exact labels, sent as ^Label$.
+    $druTypeOptions = collect(allocationTypes())->values()->map(fn ($label) => ['label' => $label, 'value' => '^'.$label.'$', 'regex' => true]);
+@endphp
 @push('custom-js')
-<script src="https://cdn.datatables.net/2.0.5/js/dataTables.min.js"></script>
 <script>
     var searchParams = @json($search_params);
-    var table = $('#datatable').DataTable({
+    var table = initDruTable('#datatable', {
+        // JENIS: exact label sent as ^Label$ (backend filterColumn on mda.type matches label or code)
+        dru: {selects: {type_label: {{ \Illuminate\Support\Js::from($druTypeOptions) }}}},
         processing: true,
         serverSide: true,
         order: [[1, 'desc']],
@@ -179,7 +184,7 @@
             {data: 'program', name: 'p.code'},
             {data: 'bpki', name: 'b.code'},
             {data: 'faculty_short', name: 'mda.ptj'},
-            {data: 'type_label', name: 'mda.type', searchable: false},
+            {data: 'type_label', name: 'mda.type'},
             {data: 'expenditure_type', name: 'mda.expenditure_type'},
             {data: 'mda_amount', name: 'mda.amount', searchable: false},
         ],

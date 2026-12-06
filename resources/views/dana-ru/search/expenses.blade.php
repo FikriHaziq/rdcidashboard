@@ -1,8 +1,8 @@
 @component("layouts.app")
 @slot("module") Carian @endslot
 @slot("submodule") Expenses @endslot
+@include('dana-ru.partials.datatables')
 @push('custom-css')
-<link href="https://cdn.datatables.net/2.0.5/css/dataTables.dataTables.min.css" rel="stylesheet">
 <link href="{{ asset('theme/css/dashboard.css') }}?v=5" rel="stylesheet" />
 @endpush
 @slot("content")
@@ -148,10 +148,9 @@
 </div>
 @endslot
 @push('custom-js')
-<script src="https://cdn.datatables.net/2.0.5/js/dataTables.min.js"></script>
 <script>
     var searchParams = @json($search_params);
-    var table = $('#datatable').DataTable({
+    var table = initDruTable('#datatable', {
         processing: true,
         serverSide: true,
         order: [[1, 'desc']],

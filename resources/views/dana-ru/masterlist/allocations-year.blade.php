@@ -1,9 +1,9 @@
 @component("layouts.app")
 @slot("module") Masterlist @endslot
 @slot("submodule") Allocation @endslot
+@include('dana-ru.partials.datatables')
 @push('custom-css')
 <link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
-<link href="https://cdn.datatables.net/2.0.5/css/dataTables.dataTables.min.css" rel="stylesheet">
 @endpush
 @slot("content")
 <x-title hasYear :year="$year" :route="route('dana-ru.masterlist.allocation.year')" :yearOptions="$yearOptions">Allocation {{ $year }}</x-title>
@@ -67,10 +67,9 @@
 </div>
 @endslot
 @push('custom-js')
-<script src="https://cdn.datatables.net/2.0.5/js/dataTables.min.js"></script>
 <script>
     let year = {!! $year !!};
-    $('#datatable').DataTable({
+    initDruTable('#datatable', {
         processing: true,
         serverSide: true,
         ajax: {
