@@ -1,8 +1,8 @@
 @component("layouts.app")
 @slot("module") Carian @endslot
 @slot("submodule") Cadangan Agihan @endslot
+@include('dana-ru.partials.datatables')
 @push('custom-css')
-<link href="https://cdn.datatables.net/2.0.5/css/dataTables.dataTables.min.css" rel="stylesheet">
 <link href="{{ asset('theme/css/dashboard.css') }}?v=5" rel="stylesheet" />
 @endpush
 @slot("content")
@@ -161,11 +161,23 @@
     </div>
 </div>
 @endslot
+@php
+    // Select options for the JENIS / STATUS column filters: exact labels, sent as ^Label$.
+    $druExact = fn ($label) => ['label' => $label, 'value' => '^'.$label.'$', 'regex' => true];
+    $druTypeOptions = collect(planTypes())->values()->map($druExact);
+    $druStatusOptions = \Illuminate\Support\Facades\DB::table('statuses')->orderBy('id')->get()
+        ->map(fn ($s) => ($s->description ?: $s->name) ?: 'Draft')->prepend('Draft')->unique()->values()->map($druExact);
+@endphp
 @push('custom-js')
-<script src="https://cdn.datatables.net/2.0.5/js/dataTables.min.js"></script>
 <script>
     var searchParams = @json($search_params);
-    var table = $('#datatable').DataTable({
+    var table = initDruTable('#datatable', {
+        // JENIS and STATUS: exact label sent as ^Label$ (backend filterColumn on plan.type / plan.status).
+        // Status label = status.description, else status.name, else "Draft" (built in the @php block above).
+        dru: {selects: {
+            type_label: {{ \Illuminate\Support\Js::from($druTypeOptions) }},
+            status_label: {{ \Illuminate\Support\Js::from($druStatusOptions) }},
+        }},
         processing: true,
         serverSide: true,
         order: [[1, 'desc']],
@@ -184,14 +196,14 @@
         columns: [
             {data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false},
             {data: 'year', name: 'plan.year'},
-            {data: 'type_label', name: 'plan.type', searchable: false},
+            {data: 'type_label', name: 'plan.type'},
             {data: 'ref_label', name: 'plan_form.reference_no'},
             {data: 'project', name: 'project'},
             {data: 'program', name: 'mrun.code'},
             {data: 'bpki', name: 'bpki.code'},
             {data: 'ptj_label', name: 'ptj.parameter_name'},
             {data: 'pic_label', name: 'pic', orderable: false, searchable: false},
-            {data: 'status_label', name: 'plan.status', searchable: false},
+            {data: 'status_label', name: 'plan.status'},
             {data: 'pf_amount', name: 'plan_form.amount', searchable: false},
             {data: 'action', name: 'action', orderable: false, searchable: false},
         ],

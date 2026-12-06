@@ -2,7 +2,6 @@
 @slot("module") Dana RU @endslot
 @slot("submodule") Perincian Perbelanjaan @endslot
 @push('custom-css')
-<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/bs5/dt-1.11.5/datatables.min.css"/>
 <style>
     td.highlight {
         background-color: whitesmoke !important;

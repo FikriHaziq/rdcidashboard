@@ -1,9 +1,9 @@
 @component("layouts.app")
 @slot("module") Masterlist @endslot
 @slot("submodule") Allocation @endslot
+@include('dana-ru.partials.datatables')
 @push('custom-css')
 <link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
-<link href="https://cdn.datatables.net/1.12.0/css/jquery.dataTables.min.css" rel="stylesheet">
 @endpush
 @slot("content")
 <div class="intro-y d-block d-sm-flex align-items-center h-10 mt-5">
@@ -114,7 +114,6 @@
 @push('custom-js')
 <script src="https://unpkg.com/filepond/dist/filepond.js"></script>
 <script src="https://unpkg.com/filepond-plugin-file-validate-size/dist/filepond-plugin-file-validate-size.js"></script>
-<script src="https://cdn.datatables.net/1.12.0/js/jquery.dataTables.min.js"></script>
 <script>
     // Get a reference to the file input element
     const inputElement = document.querySelector('input[id="file_upload"]');
@@ -202,7 +201,7 @@
         })
     }
 
-    $('#file-table').DataTable();
+    initDruTable('#file-table');
 
     function checkFile() {
         $('#fileStatus').show();

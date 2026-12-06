@@ -175,8 +175,15 @@ class FinancialController extends Controller
     {
         DB::statement("SET SQL_MODE=''");
         $year_options = MasterlistDruAllocation::select('year')->orderBy('year', 'desc')->distinct()->get();
-        $program_options = MasterlistDruAllocation::select('program')->orderBy('program')->distinct()->get();
-        $bpki_options = MasterlistDruAllocation::select('bpki')->orderBy('bpki')->distinct()->get();
+        // Program and BPKI codes come from parameters (masterlist_dru_allocations stores program_id / bpki_id), one total per code
+        $program_options = DB::table('masterlist_dru_allocations AS mda')
+            ->leftJoin('parameters AS p', 'p.id', '=', 'mda.program_id')
+            ->selectRaw('p.code AS program, SUM(mda.amount) AS amount')
+            ->groupBy('p.code')->orderBy('p.code')->get();
+        $bpki_options = DB::table('masterlist_dru_allocations AS mda')
+            ->leftJoin('parameters AS b', 'b.id', '=', 'mda.bpki_id')
+            ->selectRaw('b.code AS bpki, SUM(mda.amount) AS amount')
+            ->groupBy('b.code')->orderBy('b.code')->get();
         $years = [];
         $allocations = [];
         $pelarasan = [];
@@ -199,7 +206,7 @@ class FinancialController extends Controller
             array_push($pie1_value, $kpt + $value_pelarasan);
         }
         foreach ($program_options as $key => $options) {
-            $amount = MasterlistDruAllocation::select(['amount'])->where('program',$options->program)->sum('amount');
+            $amount = $options->amount;
             $bar2_value1 = (float)$amount;
             $bar2_value2 = (float)$amount;
             array_push($bar2_title, $options->program);
@@ -208,7 +215,7 @@ class FinancialController extends Controller
             array_push($pie2_value, $bar2_value1 + $bar2_value2);
         }
         foreach ($bpki_options as $key => $options) {
-            $amount = MasterlistDruAllocation::select(['amount'])->where('bpki',$options->bpki)->sum('amount');
+            $amount = $options->amount;
             $bar3_value1 = (float)$amount;
             $bar3_value2 = (float)$amount;
             array_push($bar3_title, $options->bpki);

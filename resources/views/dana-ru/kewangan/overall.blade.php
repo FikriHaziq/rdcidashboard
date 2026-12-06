@@ -1,8 +1,6 @@
 @component("layouts.app")
 @slot("module") Peruntukan Keseluruhan @endslot
-@push('custom-css')
-<link href="https://cdn.datatables.net/1.12.0/css/jquery.dataTables.min.css" rel="stylesheet">
-@endpush
+@include('dana-ru.partials.datatables')
 @slot("content")
 <div class="intro-y d-block d-sm-flex align-items-center h-10 mt-5">
     <h2 class="fs-lg fw-medium truncate me-5">
@@ -67,11 +65,10 @@
 @endslot
 @push('custom-js')
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-<script src="https://cdn.datatables.net/1.12.0/js/jquery.dataTables.min.js"></script>
 <script>
     var chart_data = {!! json_encode($chart_data) !!};
     console.log(chart_data);
-    $('#file-table').DataTable({
+    initDruTable('#file-table', {
         "bLengthChange": false,
         "bFilter": false,
         "bInfo": false
