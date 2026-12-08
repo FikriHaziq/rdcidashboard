@@ -139,6 +139,8 @@
                         <th class="whitespace-nowrap">PUSAT KOS</th>
                         <th class="whitespace-nowrap">TABUNG INDUK</th>
                         <th>JENIS AGIHAN</th>
+                        <th class="whitespace-nowrap">PROGRAM</th>
+                        <th class="whitespace-nowrap">BPKI</th>
                         <th class="whitespace-nowrap">PTJ</th>
                         <th class="whitespace-nowrap">SODO</th>
                         <th class="whitespace-nowrap text-end">AMOUNT (RM)</th>
@@ -151,10 +153,17 @@
 </x-dru.dash-card>
 </div>
 @endslot
+@php
+    // Select options for the PROGRAM / BPKI column filters (same lists as the search form above).
+    $druProgramOptions = collect(getMrunList() ?? [])->map(fn ($p) => ['label' => $p->code, 'value' => $p->code])->values();
+    $druBpkiOptions = collect(getBpkiList() ?? [])->map(fn ($b) => ['label' => $b->code, 'value' => $b->code])->values();
+@endphp
 @push('custom-js')
 <script>
     var searchParams = @json($search_params);
     var table = initDruTable('#datatable', {
+        // PROGRAM / BPKI column filters: the codes (sent as plain text, filtered server-side)
+        dru: {selects: {program: {{ \Illuminate\Support\Js::from($druProgramOptions) }}, bpki: {{ \Illuminate\Support\Js::from($druBpkiOptions) }}}},
         processing: true,
         serverSide: true,
         order: [[1, 'desc']],
@@ -176,13 +185,15 @@
             {data: 'pusat_kos', name: 'pusat_kos'},
             {data: 'tabung_induk_label', name: 'mde.tabung_induk'},
             {data: 'jenis_agihan', name: 'mde.jenis_agihan'},
+            {data: 'program', name: 'program', orderable: false},
+            {data: 'bpki', name: 'bpki', orderable: false},
             {data: 'faculty_short', name: 'mde.ptj'},
             {data: 'sodo_long', name: 'mde.sodo_long'},
             {data: 'mde_amount', name: 'mde.amount', searchable: false},
         ],
         columnDefs: [
-            {className: 'text-center', targets: [0, 1, 2, 3, 5, 6]},
-            {className: 'text-end fw-medium whitespace-nowrap', targets: [7]},
+            {className: 'text-center', targets: [0, 1, 2, 3, 5, 6, 7, 8]},
+            {className: 'text-end fw-medium whitespace-nowrap', targets: [9]},
         ],
         language: {
             search: '',

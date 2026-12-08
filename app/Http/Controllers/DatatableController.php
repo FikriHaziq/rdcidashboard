@@ -661,8 +661,28 @@ class DatatableController extends Controller
             ->addColumn('mde_amount', function ($row) {
                 return '<span class="'.($row->amount < 0 ? 'text-theme-6' : '').'">'.number_format($row->amount, 2).'</span>';
             })
+            // Program & BPKI codes come from the tabung induk (not stored on expenses); a table can show them as columns "program" / "bpki"
+            ->addColumn('program', fn ($row) => $main_funds[$row->tabung_induk]->program ?? '')
+            ->addColumn('bpki', fn ($row) => $main_funds[$row->tabung_induk]->bpki ?? '')
             ->filterColumn('pusat_kos', function ($query, $keyword) {
                 $query->whereRaw("CONCAT('Q.', RPAD(mde.ptj, 7, '0'), '.', mde.project, '.', mde.sub_project) LIKE ?", ['%'.$keyword.'%']);
+            })
+            // PTJ shows the PTJ name and the full code (J100000): match either, or the short code (J10)
+            ->filterColumn('mde.ptj', function ($query, $keyword) use ($ptj_list) {
+                $codes = $ptj_list->filter(fn ($p) => self::containsAny($keyword, [$p->parameter_name]))->keys()->all();
+                $query->where(function ($q) use ($keyword, $codes) {
+                    $q->whereRaw("RPAD(mde.ptj, 7, '0') LIKE ?", ['%'.self::likeEscape($keyword).'%']);
+                    if ($codes) $q->orWhereIn('mde.ptj', $codes);
+                });
+            })
+            // PROGRAM / BPKI: tabung induk codes whose program / BPKI code contains the keyword
+            ->filterColumn('program', function ($query, $keyword) use ($main_funds) {
+                $codes = $main_funds->filter(fn ($f) => self::containsAny($keyword, [$f->program]))->keys()->all();
+                $codes ? $query->whereIn('mde.tabung_induk', $codes) : $query->whereRaw('1 = 0');
+            })
+            ->filterColumn('bpki', function ($query, $keyword) use ($main_funds) {
+                $codes = $main_funds->filter(fn ($f) => self::containsAny($keyword, [$f->bpki]))->keys()->all();
+                $codes ? $query->whereIn('mde.tabung_induk', $codes) : $query->whereRaw('1 = 0');
             })
             ->orderColumn('period', 'mde.year $1, mde.month $1')
             ->orderColumn('pusat_kos', 'mde.ptj $1, mde.project $1, mde.sub_project $1')
