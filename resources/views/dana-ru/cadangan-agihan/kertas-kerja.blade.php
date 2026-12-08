@@ -85,7 +85,7 @@
             <span class="dd-fcard-num">{{ ++$kkSec }}</span>
             <div class="me-auto">
                 <h3 class="dd-fcard-title">Kandungan Kertas Kerja</h3>
-                <p class="dd-fcard-sub">Seret <span class="dd-kk-inline-handle" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="19" r="1"></circle><circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="19" r="1"></circle></svg></span> untuk menyusun bahagian; susunan Ringkasan Eksekutif mengikut Terperinci.</p>
+                <p class="dd-fcard-sub">Drag <span class="dd-kk-inline-handle" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="19" r="1"></circle><circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="19" r="1"></circle></svg></span> untuk menyusun bahagian; susunan Ringkasan Eksekutif mengikut Terperinci.</p>
             </div>
             <ul class="nav nav-pills dd-kk-tabs" id="pills-tab" role="tablist">
                 <li class="nav-item" role="presentation">
@@ -102,7 +102,7 @@
                     @php $doc_numbering = $doc_templates->where('type', 'terperinci')->first(); @endphp
                     <label class="dd-kk-switch" for="terperinci_numbering_check">
                         <input id="terperinci_numbering_check" name="terperinci_numbering_check" type="checkbox" class="form-check-input" @if(($doc_numbering->numbering_check ?? 0) == 1) checked @endif onchange="toggleNumbering('terperinci')">
-                        <span>Penomboran tersuai</span>
+                        <span>Custom Numbering</span>
                     </label>
                     <div id="terperinci_sortable" class="accordion dd-kk-list"></div>
                 </div>
@@ -113,7 +113,7 @@
                     @php $r_doc_numbering = $doc_templates->where('type', 'ringkasan')->first(); @endphp
                     <label class="dd-kk-switch" for="ringkasan_numbering_check">
                         <input id="ringkasan_numbering_check" name="ringkasan_numbering_check" type="checkbox" class="form-check-input" @if(($r_doc_numbering->numbering_check ?? 0) == 1) checked @endif onchange="toggleNumbering('ringkasan')">
-                        <span>Penomboran tersuai</span>
+                        <span>Custom Numbering</span>
                     </label>
                     <div id="ringkasan_sortable" class="accordion dd-kk-list"></div>
                 </div>
@@ -294,7 +294,7 @@
     <div id="clone_terperinci">
         <div class="accordion-item terperinci_entry dd-kk-sec">
             <div class="accordion-header dd-kk-sec-head">
-                <div class="move-icon dd-kk-handle" title="Seret untuk susun semula"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="19" r="1"></circle><circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="19" r="1"></circle></svg></div>
+                <div class="move-icon dd-kk-handle" title="Drag untuk susun semula"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="19" r="1"></circle><circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="19" r="1"></circle></svg></div>
                 <span class="dd-kk-num" aria-hidden="true"></span>
                 <div class="g-col-1 terperinci-numbering-col d-none dd-kk-numcol">
                     <input type="text" id="terperinci_numbering" name="terperinci_numbering[]" class="form-control" value="" placeholder="No." aria-label="Nombor bahagian">
