@@ -3,6 +3,7 @@
 @slot("submodule") Cadangan Agihan @endslot
 @push('custom-css')
 <link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=18" rel="stylesheet" />
 <style>
     td.highlight {
         background-color: whitesmoke !important;
@@ -10,11 +11,17 @@
 </style>
 @endpush
 @slot('content')
-<x-title hasYear :year="$year" :route="route('dana-ru.cadangan-agihan.index')">Borang Cadangan Agihan {{ $year }}</x-title>
-@if ($plan && $request->type != "pengumpulan_dana")<x-dru.plan :year="$year" :plans="$planList" :type="$request->type" />@endif
+<div class="dru-dash dd-ca">
+@include('dana-ru.dashboard.partials.header', [
+    'eyebrow' => 'Dana RU · Cadangan Agihan',
+    'title' => 'Borang Cadangan Agihan ' . $year,
+    'subtitle' => 'Plan, submit and verify how the RU fund for the year is distributed.',
+    'filter' => 'dana-ru.cadangan-agihan.partials.year-switch',
+])
+@if ($plan && $request->type != "pengumpulan_dana")<div class="dd-planbar intro-y"><x-dru.plan :year="$year" :plans="$planList" :type="$request->type" /></div>@endif
 <div class="grid columns-12 gap-6">
     <div class="g-col-12">
-        <div class="grid columns-12 gap-6">
+        <div class="grid columns-12 gap-6 dd-ca-grid">
             <!-- BEGIN: Notification -->
             {{-- <div class="g-col-12 mt-6 mb-n6 intro-y">
                 <div class="alert alert-warning-soft alert-dismissible fade show d-flex align-items-center mb-6" role="alert">
@@ -25,12 +32,21 @@
             </div> --}}
             <!-- BEGIN: Notification -->
             @if (!$plan)
-            <x-dru.setFund :year="$year" />
+            <div class="g-col-12 dd-empty intro-y">
+                <div class="dd-empty-text">
+                    <span class="dd-empty-icon" aria-hidden="true"><i data-feather="inbox" class="w-6 h-6"></i></span>
+                    <h3>No allocation plan for {{ $year }} yet</h3>
+                    <p>Enter the fund received (Dana Diterima) to start the Cadangan Agihan for this year.</p>
+                </div>
+                <div class="grid columns-12 gap-6">
+                    <x-dru.setFund :year="$year" />
+                </div>
+            </div>
             @else
                 <x-dru.infography :year="$year" :plan="$plan" :plans="$planList" :type="$request->type" />
-                <div class="g-col-12 box">
-                    <div class="d-flex p-5 align-item-center border-bottom border-gray-200 dark-border-dark-5">
-                        <ul class="nav nav-pills w-full w-lg-1/2  bg-theme-8 bg-opacity-50 dark-bg-dark-2 rounded-2 p-1" id="pills-tab" role="tablist">
+                <div class="g-col-12 box dd-tabs-card">
+                    <div class="d-flex p-5 align-item-center border-bottom border-gray-200 dark-border-dark-5 dd-tabs-bar">
+                        <ul class="nav nav-pills w-full w-lg-1/2  bg-theme-8 bg-opacity-50 dark-bg-dark-2 rounded-2 p-1 dd-segment" id="pills-tab" role="tablist">
                             <li class="nav-item flex-1" role="presentation">
                                 <button class="nav-link w-full py-1.5 px-2 @if(in_array($tab, [null,'list'])) active @endif" id="list-tab" data-bs-toggle="pill" data-bs-target="#list" type="button" role="tab" aria-controls="list" aria-selected="true">Senarai Cadangan Agihan</button>
                             </li>
@@ -386,6 +402,7 @@
     </div>
 </div>
 
+</div>
 @include('dana-ru.partials.view-log-modal')
 @endslot
 @push('custom-js')

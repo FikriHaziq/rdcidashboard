@@ -3,6 +3,7 @@
 @slot("submodule") Cadangan Agihan @endslot
 @push('custom-css')
 <link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=18" rel="stylesheet" />
 <style>
     td.highlight {
         background-color: whitesmoke !important;
@@ -10,18 +11,33 @@
 </style>
 @endpush
 @slot('content')
-<x-title hasYear :year="$year" :route="route('dana-ru.cadangan-agihan.index')">Borang Cadangan Agihan {{ $year }}</x-title>
-@if (count($plans) > 0)<x-dru.plan :year="$year" :plans="$plans" :type="$request->type" />@endif
+<div class="dru-dash dd-ca dd-kes">
+@include('dana-ru.dashboard.partials.header', [
+    'eyebrow' => 'Dana RU · Cadangan Agihan',
+    'title' => 'Borang Cadangan Agihan ' . $year,
+    'subtitle' => 'Keseluruhan: every allocation, re-allocation and transfer for the year, grouped by plan.',
+    'filter' => 'dana-ru.cadangan-agihan.partials.year-switch',
+])
+@if (count($plans) > 0)<div class="dd-planbar intro-y"><x-dru.plan :year="$year" :plans="$plans" :type="$request->type" /></div>@endif
 <div class="grid columns-12 gap-6">
     <div class="g-col-12">
-        <div class="grid columns-12 gap-6">
+        <div class="grid columns-12 gap-6 dd-ca-grid">
             @if (count($plans) == 0)
-            <x-dru.setFund :year="$year" />
+            <div class="g-col-12 dd-empty intro-y">
+                <div class="dd-empty-text">
+                    <span class="dd-empty-icon" aria-hidden="true"><i data-feather="inbox" class="w-6 h-6"></i></span>
+                    <h3>No allocation plan for {{ $year }} yet</h3>
+                    <p>Enter the fund received (Dana Diterima) to start the Cadangan Agihan for this year.</p>
+                </div>
+                <div class="grid columns-12 gap-6">
+                    <x-dru.setFund :year="$year" />
+                </div>
+            </div>
             @else
             <x-dru.infography :year="$year" :plan="$plans" :type="$request->type" page="summary" />
-            <div class="g-col-12 box">
-                <div class="d-flex p-5 align-item-center border-bottom border-gray-200 dark-border-dark-5">
-                    <ul class="nav nav-pills w-full w-lg-1/2  bg-theme-8 bg-opacity-50 dark-bg-dark-2 rounded-2 p-1" id="pills-tab" role="tablist">
+            <div class="g-col-12 box dd-tabs-card">
+                <div class="d-flex p-5 align-item-center border-bottom border-gray-200 dark-border-dark-5 dd-tabs-bar">
+                    <ul class="nav nav-pills dd-segment w-full w-lg-1/2  bg-theme-8 bg-opacity-50 dark-bg-dark-2 rounded-2 p-1" id="pills-tab" role="tablist">
                         <li class="nav-item flex-1" role="presentation">
                             <button class="nav-link w-full py-1.5 px-2 active" id="list-tab" data-bs-toggle="pill" data-bs-target="#list" type="button" role="tab" aria-controls="list" aria-selected="true">Senarai Cadangan Agihan</button>
                         </li>
@@ -45,7 +61,7 @@
                             </h2>
                         </div>
                         @if (count($cadangan_lists) > 0)
-                        <p class="mt-4 mb-0 fw-medium">Jumlah keseluruhan ({{ count($cadangan_lists) }} senarai): RM {{ number_format(collect($cadangan_lists)->sum('total'), 2, '.', ',') }}</p>
+                        <p class="dd-grand-note mt-4 mb-0 fw-medium">Jumlah keseluruhan ({{ count($cadangan_lists) }} senarai): RM {{ number_format(collect($cadangan_lists)->sum('total'), 2, '.', ',') }}</p>
                         @endif
                         <div class="intro-y overflow-x-auto mt-8 mt-sm-0">
                             <table class="table table-bordered mt-6 ">
@@ -103,7 +119,7 @@
                                 </div>
                             </div>
                         </div>
-                        <p class="mt-4 mb-0 fw-medium as-list-grand d-none">Jumlah keseluruhan ({{ count($agihan_semula_lists) }} senarai): RM {{ number_format(collect($agihan_semula_lists)->sum('total'), 2, '.', ',') }}</p>
+                        <p class="dd-grand-note mt-4 mb-0 fw-medium as-list-grand d-none">Jumlah keseluruhan ({{ count($agihan_semula_lists) }} senarai): RM {{ number_format(collect($agihan_semula_lists)->sum('total'), 2, '.', ',') }}</p>
                         <div class="intro-y overflow-x-auto mt-8 mt-sm-0">
                             <table class="table table-bordered mt-6 ">
                                 <thead class="table-dark border-b-0">
@@ -153,7 +169,7 @@
                                 </div>
                             </div>
                         </div>
-                        <p class="mt-4 mb-0 fw-medium p-list-grand d-none">Jumlah keseluruhan ({{ count($pindahan_lists) }} senarai): RM {{ number_format(collect($pindahan_lists)->sum('total'), 2, '.', ',') }}</p>
+                        <p class="dd-grand-note mt-4 mb-0 fw-medium p-list-grand d-none">Jumlah keseluruhan ({{ count($pindahan_lists) }} senarai): RM {{ number_format(collect($pindahan_lists)->sum('total'), 2, '.', ',') }}</p>
                         <div class="intro-y overflow-x-auto mt-8 mt-sm-0">
                             <table class="table table-bordered mt-6 ">
                                 <thead class="table-dark border-b-0">
@@ -190,6 +206,7 @@
             <!-- END: Weekly Top Products -->
         </div>
     </div>
+</div>
 </div>
 
 @endslot
