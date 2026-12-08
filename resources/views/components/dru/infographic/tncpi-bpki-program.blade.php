@@ -1,25 +1,21 @@
-<div class="intro-y grid grid-cols-12 gap-3 mt-3">
-    <div class="g-col-6 d-flex">
-        <div class="card" style="width: 100%">
-            <div class="card-body">
-                <div id="chart1">
-                </div>
-            </div>
-        </div>
+<h3 class="dd-section">Overview</h3>
+<div class="grid grid-cols-12 gap-4 intro-y">
+    <div class="g-col-12 g-col-xl-6 d-flex">
+        <x-dru.dash-card class="dd-card-chart">
+            <div id="chart1"></div>
+        </x-dru.dash-card>
     </div>
-    <div class="g-col-6 d-flex">
-        <div class="card" style="width: 100%">
-            <div class="card-body">
-                <div id="chart2">
-                </div>
-            </div>
-        </div>
+    <div class="g-col-12 g-col-xl-6 d-flex">
+        <x-dru.dash-card class="dd-card-chart">
+            <div id="chart2"></div>
+        </x-dru.dash-card>
     </div>
 </div>
-<div class="intro-y grid grid-cols-12 gap-3 mt-3">
-    <div class="g-col-6 d-flex align-items-stretch">
-        <div class="card w-full p-5">
-            <div class="intro-y overflow-x-auto overflow-y-auto mt-8 mt-sm-0">
+<h3 class="dd-section">Breakdown</h3>
+<div class="grid grid-cols-12 gap-4 intro-y">
+    <div class="g-col-12 g-col-xl-6 d-flex">
+        <x-dru.dash-card title="Senarai peruntukan" subtitle="Allocation per programme">
+            <div class="dd-table-wrap">
                 <table class="table table-bordered table-hover" id="file-table">
                     <thead>
                         <tr style="background-color: #1C3FAA; color: white">
@@ -46,19 +42,16 @@
                     </tbody>
                 </table>
             </div>
-        </div>
+        </x-dru.dash-card>
     </div>
-    <div class="g-col-6 d-flex align-items-stretch">
-        <div class="card" style="width: 100%">
-            <div class="card-body">
-                <div id="pie1"></div>
-            </div>
-        </div>
+    <div class="g-col-12 g-col-xl-6 d-flex">
+        <x-dru.dash-card class="dd-card-top" title="Pecahan perbelanjaan" subtitle="Share of spending, by item">
+            <div id="pie1"></div>
+        </x-dru.dash-card>
     </div>
 </div>
 @include('dana-ru.partials.datatables')
 @push('custom-js')
-@parent
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <script>
     var chart_data = {!! json_encode($chart_data) !!};

@@ -1,5 +1,5 @@
 /*
- * Dana RU dashboard (BPKI + MRUN) — page-scoped styles. Everything sits under .dru-dash,
+ * Dana RU dashboards (BPKI, MRUN, Agihan Program) — page-scoped styles. Everything sits under .dru-dash,
  * so the shared dashboard.css (also used by the Carian pages) is untouched.
  */
 .dru-dash {
@@ -96,6 +96,41 @@
 .dru-dash .dd-card-body > div { min-width: 0; }
 .dru-dash .apexcharts-legend-text { color: var(--dd-muted) !important; }
 .dru-dash .apexcharts-tooltip { border-radius: 10px !important; box-shadow: var(--dd-shadow) !important; border: 1px solid var(--dd-line) !important; }
+
+/* ---------- category tabs (in the header banner) ---------- */
+.dru-dash .dd-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; }
+.dru-dash .dd-tab {
+    padding: 0.4rem 0.85rem; border-radius: 999px; font-size: 0.8rem; font-weight: 500; line-height: 1.3;
+    color: #fff; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); text-decoration: none;
+    transition: background 0.15s;
+}
+.dru-dash .dd-tab:hover { background: rgba(255, 255, 255, 0.22); color: #fff; }
+.dru-dash .dd-tab.is-active { background: #fff; color: #1c3faa; border-color: #fff; font-weight: 700; }
+
+/* ---------- filter bar (under the header) ---------- */
+.dru-dash .dd-filterbar {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem;
+    margin-top: 1rem; padding: 0.9rem 1.1rem; background: var(--dd-card); border-radius: var(--dd-radius); box-shadow: var(--dd-shadow);
+}
+.dru-dash .dd-filterbar .dd-field { color: var(--dd-muted); flex: 1 1 9rem; }
+.dru-dash .dd-filterbar .dd-field-wide { flex: 3 1 18rem; }
+.dru-dash .dd-filterbar .form-select { width: 100%; background-color: #f8fafc; border: 1px solid var(--dd-line); color: var(--dd-ink); }
+.dru-dash .dd-filterbar-actions { display: flex; gap: 0.4rem; }
+.dru-dash .dd-filterbar .btn-primary { background: #1c3faa; border-color: #1c3faa; color: #fff; font-weight: 600; }
+
+/* ---------- summary strip with per-item colour accents ---------- */
+.dru-dash .dd-summary-accent .dd-summary-item { position: relative; padding-left: 1.6rem; }
+.dru-dash .dd-summary-accent .dd-summary-item::before {
+    content: ""; position: absolute; left: 0.85rem; top: 1.15rem; bottom: 1.15rem; width: 4px; border-radius: 4px; background: var(--dd-accent);
+}
+.dru-dash .dd-summary-accent .dd-summary-value { font-size: 1.3rem; overflow-wrap: anywhere; }
+
+/* ---------- chart and table cards inside the category views ---------- */
+.dru-dash .dd-card-chart .dd-card-body { padding-top: 0.75rem; }
+.dru-dash .dd-card-top .dd-card-body { justify-content: flex-start; } /* e.g. the pie: keep it under its header */
+.dru-dash .dd-table-wrap { overflow: auto; max-height: 34rem; border-radius: 10px; }
+.dru-dash .dd-table-wrap .table { margin-bottom: 0; }
+.dru-dash .dd-table-wrap div.dt-container { padding: 0 0.25rem; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 991.98px) {

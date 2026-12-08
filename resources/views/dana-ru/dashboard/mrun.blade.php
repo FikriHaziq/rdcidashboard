@@ -4,7 +4,7 @@
     @endslot
     @push('custom-css')
         <link href="{{ asset('theme/css/dashboard.css') }}?v=5" rel="stylesheet" />
-        <link href="{{ asset('theme/css/dru-dashboard.css') }}?v=2" rel="stylesheet" />
+        <link href="{{ asset('theme/css/dru-dashboard.css') }}?v=4" rel="stylesheet" />
     @endpush
     @slot('content')
         <div class="dru-dash">
