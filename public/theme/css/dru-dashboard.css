@@ -1,5 +1,5 @@
 /*
- * Dana RU pages (BPKI, MRUN, Agihan Program, Carian landing + search pages, Cadangan Agihan) — page-scoped styles. Everything sits under .dru-dash,
+ * Dana RU pages (BPKI, MRUN, Agihan Program, Carian landing + search pages, Cadangan Agihan + Keseluruhan) — page-scoped styles. Everything sits under .dru-dash,
  * so the shared dashboard.css (also used by the Carian pages) is untouched.
  */
 .dru-dash {
@@ -252,6 +252,36 @@
 .dru-dash .dd-empty .grid > .g-col-4 > .box { border-radius: var(--dd-radius); }
 @media (max-width: 1199.98px) {
     .dru-dash .dd-ca-grid > [class*="g-col-"] { grid-column: span 12 / span 12 !important; }
+}
+
+/* ---------- Keseluruhan (.dd-kes): grouped tables per plan, on top of the .dd-ca styles ---------- */
+.dru-dash .dd-grand-note {
+    display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 1rem !important; padding: 0.4rem 0.85rem;
+    border-radius: 999px; background: #eef2ff; color: #1c3faa; font-size: 0.85rem; font-weight: 600 !important;
+}
+.dru-dash .dd-grand-note.d-none { display: none !important; }
+.dru-dash.dd-kes .dd-tabs-card .tab-pane > .intro-y.h-10 .input-group { flex-wrap: nowrap; max-width: 100%; }
+.dru-dash.dd-kes .dd-tabs-card .tab-pane > .intro-y.h-10 .input-group-text { border-radius: 999px 0 0 999px; background: #1c3faa !important; border-color: #1c3faa; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; }
+.dru-dash.dd-kes .dd-tabs-card .tab-pane > .intro-y.h-10 .input-group .form-select { border-radius: 0 999px 999px 0; min-width: 12rem; font-size: 0.85rem; }
+.dru-dash.dd-kes .dd-tabs-card .table > tbody { border-top-width: 0; }
+/* plan group header row */
+.dru-dash.dd-kes .dd-tabs-card .table > tbody > tr.bg-gray-200 > td {
+    background: #eef2ff !important; color: #1c3faa; border-top: 2px solid #c7d2fe; font-size: 0.85rem; padding-top: 0.7rem; padding-bottom: 0.7rem;
+}
+.dru-dash.dd-kes .dd-tabs-card .table > tbody > tr.bg-gray-200 > td .text-gray-600 { color: #64748b !important; }
+/* plan subtotal row */
+.dru-dash.dd-kes .dd-tabs-card .table > tbody > tr.bg-gray-100 > td {
+    background: #f8fafc !important; color: var(--dd-ink); border-top: 1px solid #cbd5e1; font-size: 0.85rem;
+}
+/* grand total row */
+.dru-dash.dd-kes .dd-tabs-card .table > tbody > tr.table-dark > td {
+    background: #1c3faa !important; border-color: #1c3faa !important; color: #fff !important; font-size: 0.9rem; letter-spacing: 0.02em; padding-top: 0.8rem; padding-bottom: 0.8rem;
+}
+/* "Tiada rekod." rows */
+.dru-dash.dd-kes .dd-tabs-card .table > tbody > tr.bg-gray-300 > td { background: #fff !important; color: var(--dd-muted); font-style: italic; }
+@media (max-width: 575.98px) {
+    .dru-dash.dd-kes .dd-tabs-card .tab-pane > .intro-y.h-10 > .d-flex { width: 100%; margin-left: 0 !important; }
+    .dru-dash.dd-kes .dd-tabs-card .tab-pane > .intro-y.h-10 .input-group .form-select { min-width: 0; }
 }
 
 /* ---------- responsive ---------- */

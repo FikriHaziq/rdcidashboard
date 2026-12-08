@@ -3,7 +3,7 @@
 @slot("submodule") Cadangan Agihan @endslot
 @push('custom-css')
 <link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
-<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=13" rel="stylesheet" />
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=14" rel="stylesheet" />
 <style>
     td.highlight {
         background-color: whitesmoke !important;
