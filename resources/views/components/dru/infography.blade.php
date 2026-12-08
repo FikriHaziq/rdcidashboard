@@ -210,7 +210,7 @@
                         </div>
                     @else
                         @if(!$childPlan)
-                            <p class="dd-info-hint">Start a Pengumpulan Dana to collect the fund for this re-allocation.</p>
+                            <p class="dd-info-hint">Mulakan Pengumpulan Dana untuk mengumpul dana bagi agihan semula ini.</p>
                         @else
                             <div class="dd-stat">
                                 <div class="dd-stat-label">DANA AGIHAN SEMULA</div>
