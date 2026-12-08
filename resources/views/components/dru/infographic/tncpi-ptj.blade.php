@@ -8,8 +8,8 @@
 </div>
 <h3 class="dd-section">Breakdown</h3>
 <div class="grid grid-cols-12 gap-4 intro-y">
-    <div class="g-col-12 d-flex">
-        <x-dru.dash-card title="Senarai peruntukan" subtitle="Allocation per programme">
+    <div class="g-col-12 g-col-xl-6 d-flex">
+        <x-dru.dash-card class="dd-card-top" title="Senarai peruntukan" subtitle="Allocation per programme">
             <div class="dd-table-wrap">
                 <table class="table table-bordered table-hover" id="file-table">
                     <thead>
@@ -39,7 +39,7 @@
             </div>
         </x-dru.dash-card>
     </div>
-    <div class="g-col-12 d-flex">
+    <div class="g-col-12 g-col-xl-6 d-flex">
         <x-dru.dash-card class="dd-card-top dd-card-pie" title="Pecahan perbelanjaan" subtitle="Share of spending, by item">
             <div id="pie1"></div>
         </x-dru.dash-card>
