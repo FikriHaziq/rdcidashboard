@@ -3,6 +3,7 @@
 @slot("submodule") Cadangan Agihan @endslot
 @push('custom-css')
 <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" rel="stylesheet">
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=22" rel="stylesheet" />
 <style>
 .ts-control {
     -moz-padding-start: calc(.75rem - 3px);
@@ -32,237 +33,266 @@
 
 @endpush
 @slot('content')
-<x-title>Borang Cadangan Agihan {{ $year }}</x-title>
-<div class="row gap-y-6 mt-5 justify-content-center">
-    <div class="intro-y col-12 col-xl-11">
-        <form id="form_1" action="{{ route('dana-ru.cadangan-agihan.store', $year) }}" method="post">
-        @csrf
-            <div class="intro-y box p-5">
-                <div class="grid columns-12 gap-6 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="mrun">PROGRAM UTAMA</label>
-                    </div>
-                    <input type="hidden" name="plan_id" value="{{ $plan->id ?? '' }}">
-                    <input type="hidden" name="plan_form_id" value="{{ $plan_form->id ?? '' }}">
-                    <input type="hidden" name="total_kpi" id="total_kpi" value="">
-                    <input type="hidden" name="plan_type" id="plan_type" value="{{ $plan->type }}">
-                    <input type="hidden" name="fund_balance" id="fund_balance" value="">
-                    <div class="g-col-9">
-                        <select id="mrun" name="mrun" class="form-select @error('mrun') border-theme-6 @enderror" @if(($plan->status ?? 0) == 6 || $view_mode) disabled @endif onchange="getProjectList()">
-                            <option value="">--Sila pilih--</option>
-                            @foreach (getMrunList() as $mrun)
-                                <option value="{{ $mrun->id }}" @if((old('mrun') ?? ($plan_form->mrun ?? '')) == $mrun->id) selected @endif>{{ $mrun->code }} - {{ $mrun->description_1 }}</option>
-                            @endforeach
-                        </select>
-                        @error('mrun')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="bpki, #project">SKOP PERBELANJAAN</label>
-                    </div>
-                    <div class="g-col-9">
-                        <select id="bpki" name="bpki" class="form-select @error('bpki') border-theme-6 @enderror" @if(($plan->status ?? 0) == 6 || $view_mode) disabled @endif onchange="getProjectList()">
-                            <option value="">--Sila pilih--</option>
-                            @foreach (getBpkiList() as $bpki)
-                                <option value="{{ $bpki->id }}" @if((old('bpki') ?? ($plan_form->bpki ?? '')) == $bpki->id) selected @endif>{{ $bpki->code }} - {{ $bpki->description_1 }}</option>
-                            @endforeach
-                        </select>
-                        @error('bpki')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="kp_name">KETUA PROGRAM</label>
-                    </div>
-                    <div class="g-col-9">
-                        <div class="input-group mb-2 @error('kp_name') border-theme-6 @enderror">
-                            <div class="input-group-text">NAMA</div> <input id="kp_name" name="kp_name" type="text" value="{{ old('kp_name') ?? ($plan_form->pic->name ?? '') }}" class="form-control @error('kp_name') border-theme-6 @enderror" placeholder="NAMA KETUA PROGRAM" aria-describedby="kp_name" @if($view_mode) disabled @endif>
-                        </div>
-                        @error('kp_name')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                        <div class="grid columns-2 gap-3">
-                            <div class="g-col-1">
-                                <div class="input-group">
-                                    <div class="input-group-text">EMEL</div> <input id="kp_email" name="kp_email" type="text" value="{{ old('kp_email') ?? ($plan_form->pic->email ?? '')  }}" class="form-control @error('kp_email') border-theme-6 @enderror" placeholder="EMEL KETUA PROGRAM" aria-describedby="kp_email" @if($view_mode) disabled @endif>
-                                </div>
-                                @error('kp_email')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                            </div>
-                            <div class="g-col-1">
-                                <div class="input-group">
-                                    <div class="input-group-text">IC</div> <input id="kp_ic" name="kp_ic" type="text" value="{{ old('kp_ic')?? ($plan_form->pic->nric ?? '') }}" class="form-control @error('kp_ic') border-theme-6 @enderror" placeholder="NO. IC KETUA PROGRAM" aria-describedby="kp_ic" @if($view_mode) disabled @endif>
-                                </div>
-                                @error('kp_ic')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="horizontal-form-1">PEGAWAI BERTANGGUNGJAWAB</label>
-                    </div>
-                    <div class="g-col-9">
-                        <div class="d-flex flex-column justify-content-center flex-1 border-2 border-dotted rounded-2 bg-theme-14 mx-5 p-5">
-                            <div id="member_container" class="intro-y d-flex flex-column">
-                            </div>
-                            <button type="button" onclick="addContent()" class="btn btn-dark w-full">ADD</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="ptj">PTJ PIC</label>
-                    </div>
-                    <div class="g-col-9">
-                        <select id="ptj" name="ptj" class="form-select @error('ptj') border-theme-6 @enderror" @if($view_mode) disabled @endif onchange="getProjectList()">
-                            <option value="">--Sila pilih--</option>
-                            @foreach (getFaculty2(true) as $faculty)
-                                <option value="{{ $faculty->id }}_{{ $faculty->original_code }}" @if((old('ptj') ?? ($plan_form->ptjInputData ?? '')) == ($faculty->id.'_'.$faculty->original_code)) selected @endif>[{{$faculty->original_code}}] {{ $faculty->parameter_name }} - {{ $faculty->description_1 }}</option>
-                            @endforeach
-                        </select>
-                        @error('ptj')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="project">JENIS AGIHAN</label>
-                    </div>
-                    <div class="g-col-9">
-                        <select id="project" class="@error('project') border-theme-6 @enderror" name="project" @if($view_mode) disabled @endif placeholder="JENIS AGIHAN" @if(($plan->status ?? 0) == 6) disabled @endif autocomplete="off">
-                        </select>
-                        @error('project')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="cl_sub">CHARGELINE</label>
-                    </div>
-                    <div class="g-col-9">
-                        <div class="input-group">
-                            <div class="input-group-text">Q.</div> 
-                            <input id="cl_ptj" name="cl_ptj" type="text" readonly class="form-control" aria-describedby="cl_ptj">
-                            <div class="input-group-text">.</div> 
-                            <input id="cl_pro" name="cl_pro" type="text" readonly class="form-control" aria-describedby="cl_pro">
-                            <div class="input-group-text">.</div> 
-                            <input id="cl_sub" name="cl_sub" type="text" readonly class="form-control" aria-describedby="cl_sub">
-                        </div>
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="main_dist">ASAS AGIHAN</label>
-                    </div>
-                    <div class="g-col-9">
-                        <div class="intro-y overflow-x-auto">
-                            <table id="main_dist" class="table table-bordered">
-                                <thead class="table-dark border-b-0">
-                                    <tr>
-                                        <th class="text-nowrap w-50">ITEM</th>
-                                        <th class="text-nowrap">BIL</th>
-                                        <th class="text-nowrap">AMAUN (RM)</th>
-                                        <th class="text-nowrap">JUMLAH</th>
-                                        <th class="text-nowrap">CATATAN</th>
-                                        <th class="text-nowrap"></th>
-                                    </tr>
-                                </thead>
-                                <tbody class="bg-white">
-                                </tbody>
-                                <tfoot class="bg-white">
-                                    <tr class="main_dist-footer-add-button intro-x text-center">
-                                        <td colspan="6">
-                                            @if($view_mode) 
-                                            No record.
-                                            @else
-                                            <button class="btn btn-outline-primary btn-sm me-1 mb-2" onclick="manageKpiItem('main_dist', 'add')"><i data-feather="plus" class="w-6 h-6 me-1"></i> Tambah</button>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="kpi">KPI</label>
-                    </div>
-                    <div class="g-col-9">
-                        <div class="intro-y overflow-x-auto">
-                            <table id="kpi" class="table table-bordered">
-                                <thead class="table-dark border-b-0">
-                                    <tr>
-                                        <th class="text-nowrap">ITEM</th>
-                                        <th class="text-nowrap">BIL</th>
-                                        <th class="text-nowrap">AMAUN (RM)</th>
-                                        <th class="text-nowrap">JUMLAH</th>
-                                        <th class="text-nowrap">CATATAN</th>
-                                        <th class="text-nowrap"></th>
-                                    </tr>
-                                </thead>
-                                <tbody class="bg-white">
-                                </tbody>
-                                <tfoot class="bg-white">
-                                    <tr class="kpi-footer-add-button intro-x text-center">
-                                        <td colspan="6">
-                                            @if($view_mode) 
-                                            No record.
-                                            @else
-                                            <button class="btn btn-outline-primary btn-sm me-1 mb-2" onclick="manageKpiItem('kpi', 'add')"><i data-feather="plus" class="w-6 h-6 me-1"></i> Tambah</button>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                        @error('total_kpi')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="total_dist">PERUNTUKAN AGIHAN</label>
-                    </div>
-                    <div class="g-col-9">
-                        <div class="input-group">
-                            <div class="input-group-text">RM</div> <input id="total_dist" name="total_dist" type="text" class="form-control input-mask" readonly data-inputmask="'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0'">
-                            <div class="input-group-text" id="grand_total_balance_check"></div>
-                        </div>
-                        @error('total_dist')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="output">OUTPUT/IMPACT PROGRAM/PROJECT</label>
-                    </div>
-                    <div class="g-col-9">
-                        <textarea class="form-control @error('output') border-theme-6 @enderror" name="output" id="output" cols="30" rows="10" placeholder="OUTPUT/IMPACT PROGRAM/PROJECT" @if($view_mode) disabled @endif>{{ old('output') ?? ($plan_form->output ?? '')  }}</textarea>
-                        @error('output')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="outcome">OUTCOME PROGRAM/PROJECT</label>
-                    </div>
-                    <div class="g-col-9">
-                        <textarea class="form-control @error('outcome') border-theme-6 @enderror" name="outcome" id="outcome" cols="30" rows="10" placeholder="OUTCOME PROGRAM/PROJECT" @if($view_mode) disabled @endif>{{ old('outcome') ?? ($plan_form->outcome ?? '')  }}</textarea>
-                        @error('outcome')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="note">CATATAN</label>
-                    </div>
-                    <div class="g-col-9">
-                        <textarea class="form-control" name="note" id="note" cols="30" rows="10" placeholder="CATATAN" @if($view_mode) disabled @endif>{{ old('note') ?? ($plan_form->notes ?? '')  }}</textarea>
-                    </div>
-                </div>
-                @if(!$view_mode && in_array($plan->status, [1,4,5,6]))
-                <div class="mt-5 d-flex justify-content-end">
-                    <a href="{{ route('dana-ru.cadangan-agihan.index', ["year"=>$year,"type"=>getPlanType($plan->type),"plan_id"=>$plan->id]) }}" class="btn btn-light me-3">Batal</a>
-                    <button type="submit" form="form_1" class="btn btn-primary">Hantar</button>
-                </div>
-                @endif
+@php
+    $ddMode = $view_mode ? 'Papar' : ($plan_form ? 'Kemaskini' : 'Tambah');
+    $ddSubtitle = $view_mode
+        ? 'Paparan maklumat cadangan agihan ini (baca sahaja).'
+        : ($plan_form ? 'Kemas kini maklumat program, pegawai dan peruntukan bagi cadangan agihan ini.' : 'Isi maklumat program, pegawai dan peruntukan bagi cadangan agihan baharu.');
+@endphp
+<div class="dru-dash dd-borang @if($view_mode) dd-borang--view @endif">
+@include('dana-ru.dashboard.partials.header', [
+    'eyebrow' => 'Dana RU · Cadangan Agihan' . (($plan->type ?? 0) == 3 ? ' · Agihan Semula' : ''),
+    'title' => 'Borang Cadangan Agihan ' . $year . ' · ' . $ddMode,
+    'subtitle' => $ddSubtitle,
+    'filter' => false,
+    'below' => 'dana-ru.cadangan-agihan.partials.borang-back',
+])
+<p class="dd-req-legend intro-y"><span class="dd-req" aria-hidden="true">*</span> Wajib diisi</p>
+<form id="form_1" action="{{ route('dana-ru.cadangan-agihan.store', $year) }}" method="post">
+@csrf
+    {{-- 1. Program --}}
+    <section class="dd-fcard intro-y">
+        <header class="dd-fcard-head">
+            <span class="dd-fcard-num">1</span>
+            <div>
+                <h3 class="dd-fcard-title">Maklumat Program</h3>
+                <p class="dd-fcard-sub">Program utama dan skop perbelanjaan bagi agihan ini.</p>
             </div>
-        </form>
+        </header>
+        <div class="dd-fcard-body dd-fgrid">
+            <input type="hidden" name="plan_id" value="{{ $plan->id ?? '' }}">
+            <input type="hidden" name="plan_form_id" value="{{ $plan_form->id ?? '' }}">
+            <input type="hidden" name="total_kpi" id="total_kpi" value="">
+            <input type="hidden" name="plan_type" id="plan_type" value="{{ $plan->type }}">
+            <input type="hidden" name="fund_balance" id="fund_balance" value="">
+            <div class="dd-fld">
+                <label for="mrun" class="dd-label">PROGRAM UTAMA <span class="dd-req" aria-hidden="true">*</span></label>
+                <select id="mrun" name="mrun" class="form-select @error('mrun') border-theme-6 @enderror" @if(($plan->status ?? 0) == 6 || $view_mode) disabled @endif onchange="getProjectList()">
+                    <option value="">--Sila pilih--</option>
+                    @foreach (getMrunList() as $mrun)
+                        <option value="{{ $mrun->id }}" @if((old('mrun') ?? ($plan_form->mrun ?? '')) == $mrun->id) selected @endif>{{ $mrun->code }} - {{ $mrun->description_1 }}</option>
+                    @endforeach
+                </select>
+                @error('mrun')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+            </div>
+            <div class="dd-fld">
+                <label for="bpki, #project" class="dd-label">SKOP PERBELANJAAN <span class="dd-req" aria-hidden="true">*</span></label>
+                <select id="bpki" name="bpki" class="form-select @error('bpki') border-theme-6 @enderror" @if(($plan->status ?? 0) == 6 || $view_mode) disabled @endif onchange="getProjectList()">
+                    <option value="">--Sila pilih--</option>
+                    @foreach (getBpkiList() as $bpki)
+                        <option value="{{ $bpki->id }}" @if((old('bpki') ?? ($plan_form->bpki ?? '')) == $bpki->id) selected @endif>{{ $bpki->code }} - {{ $bpki->description_1 }}</option>
+                    @endforeach
+                </select>
+                @error('bpki')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+            </div>
+        </div>
+    </section>
+
+    {{-- 2. Pegawai --}}
+    <section class="dd-fcard intro-y">
+        <header class="dd-fcard-head">
+            <span class="dd-fcard-num">2</span>
+            <div>
+                <h3 class="dd-fcard-title">Ketua Program &amp; Pegawai</h3>
+                <p class="dd-fcard-sub">Maklumat ketua program dan pegawai yang bertanggungjawab.</p>
+            </div>
+        </header>
+        <div class="dd-fcard-body">
+            <div class="dd-fld">
+                <label for="kp_name" class="dd-label">KETUA PROGRAM <span class="dd-req" aria-hidden="true">*</span></label>
+                <div class="input-group mb-2 @error('kp_name') border-theme-6 @enderror">
+                    <div class="input-group-text">NAMA</div> <input id="kp_name" name="kp_name" type="text" value="{{ old('kp_name') ?? ($plan_form->pic->name ?? '') }}" class="form-control @error('kp_name') border-theme-6 @enderror" placeholder="NAMA KETUA PROGRAM" aria-describedby="kp_name" @if($view_mode) disabled @endif>
+                </div>
+                @error('kp_name')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+                <div class="dd-fgrid dd-fgrid--tight">
+                    <div>
+                        <div class="input-group">
+                            <div class="input-group-text">EMEL</div> <input id="kp_email" name="kp_email" type="text" value="{{ old('kp_email') ?? ($plan_form->pic->email ?? '')  }}" class="form-control @error('kp_email') border-theme-6 @enderror" placeholder="EMEL KETUA PROGRAM" aria-describedby="kp_email" @if($view_mode) disabled @endif>
+                        </div>
+                        @error('kp_email')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+                    </div>
+                    <div>
+                        <div class="input-group">
+                            <div class="input-group-text">IC</div> <input id="kp_ic" name="kp_ic" type="text" value="{{ old('kp_ic')?? ($plan_form->pic->nric ?? '') }}" class="form-control @error('kp_ic') border-theme-6 @enderror" placeholder="NO. IC KETUA PROGRAM" aria-describedby="kp_ic" @if($view_mode) disabled @endif>
+                        </div>
+                        @error('kp_ic')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+                    </div>
+                </div>
+            </div>
+            <div class="dd-fld">
+                <label for="horizontal-form-1" class="dd-label">PEGAWAI BERTANGGUNGJAWAB <span class="dd-req" aria-hidden="true">*</span></label>
+                <p class="dd-help">Seorang pegawai atau lebih. Gunakan butang tong sampah untuk membuang pegawai tambahan.</p>
+                <div class="dd-members">
+                    <div id="member_container" class="intro-y d-flex flex-column">
+                    </div>
+                    <button type="button" onclick="addContent()" class="btn dd-add-btn w-full"><i data-feather="user-plus" class="w-4 h-4 me-2"></i>Tambah Pegawai</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- 3. PTJ, Jenis Agihan & Chargeline --}}
+    <section class="dd-fcard intro-y">
+        <header class="dd-fcard-head">
+            <span class="dd-fcard-num">3</span>
+            <div>
+                <h3 class="dd-fcard-title">PTJ &amp; Jenis Agihan</h3>
+                <p class="dd-fcard-sub">PTJ yang bertanggungjawab, jenis agihan dan chargeline.</p>
+            </div>
+        </header>
+        <div class="dd-fcard-body dd-fgrid">
+            <div class="dd-fld">
+                <label for="ptj" class="dd-label">PTJ PIC <span class="dd-req" aria-hidden="true">*</span></label>
+                <select id="ptj" name="ptj" class="form-select @error('ptj') border-theme-6 @enderror" @if($view_mode) disabled @endif onchange="getProjectList()">
+                    <option value="">--Sila pilih--</option>
+                    @foreach (getFaculty2(true) as $faculty)
+                        <option value="{{ $faculty->id }}_{{ $faculty->original_code }}" @if((old('ptj') ?? ($plan_form->ptjInputData ?? '')) == ($faculty->id.'_'.$faculty->original_code)) selected @endif>[{{$faculty->original_code}}] {{ $faculty->parameter_name }} - {{ $faculty->description_1 }}</option>
+                    @endforeach
+                </select>
+                @error('ptj')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+            </div>
+            <div class="dd-fld">
+                <label for="project" class="dd-label">JENIS AGIHAN <span class="dd-req" aria-hidden="true">*</span></label>
+                <select id="project" class="@error('project') border-theme-6 @enderror" name="project" @if($view_mode) disabled @endif placeholder="JENIS AGIHAN" @if(($plan->status ?? 0) == 6) disabled @endif autocomplete="off">
+                </select>
+                @error('project')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+                <p class="dd-help">Senarai dimuat selepas Program Utama, Skop Perbelanjaan dan PTJ PIC dipilih.</p>
+            </div>
+            <div class="dd-fld dd-fld--full">
+                <label for="cl_sub" class="dd-label">CHARGELINE</label>
+                <div class="input-group">
+                    <div class="input-group-text">Q.</div>
+                    <input id="cl_ptj" name="cl_ptj" type="text" readonly class="form-control" aria-describedby="cl_ptj">
+                    <div class="input-group-text">.</div>
+                    <input id="cl_pro" name="cl_pro" type="text" readonly class="form-control" aria-describedby="cl_pro">
+                    <div class="input-group-text">.</div>
+                    <input id="cl_sub" name="cl_sub" type="text" readonly class="form-control" aria-describedby="cl_sub">
+                </div>
+                <p class="dd-help">Diisi secara automatik daripada Jenis Agihan.</p>
+            </div>
+        </div>
+    </section>
+
+    {{-- 4. Peruntukan --}}
+    <section class="dd-fcard intro-y">
+        <header class="dd-fcard-head">
+            <span class="dd-fcard-num">4</span>
+            <div>
+                <h3 class="dd-fcard-title">Peruntukan &amp; KPI</h3>
+                <p class="dd-fcard-sub">Asas agihan menentukan peruntukan; jumlah KPI hendaklah sama dengan peruntukan agihan.</p>
+            </div>
+        </header>
+        <div class="dd-fcard-body">
+            <div class="dd-fld">
+                <label for="main_dist" class="dd-label">ASAS AGIHAN</label>
+                <div class="intro-y overflow-x-auto dd-table-wrap">
+                    <table id="main_dist" class="table table-bordered">
+                        <thead class="table-dark border-b-0">
+                            <tr>
+                                <th class="text-nowrap w-50">ITEM</th>
+                                <th class="text-nowrap">BIL</th>
+                                <th class="text-nowrap">AMAUN (RM)</th>
+                                <th class="text-nowrap">JUMLAH</th>
+                                <th class="text-nowrap">CATATAN</th>
+                                <th class="text-nowrap"></th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white">
+                        </tbody>
+                        <tfoot class="bg-white">
+                            <tr class="main_dist-footer-add-button intro-x text-center">
+                                <td colspan="6">
+                                    @if($view_mode)
+                                    No record.
+                                    @else
+                                    <button class="btn btn-outline-primary btn-sm me-1 mb-2" onclick="manageKpiItem('main_dist', 'add')"><i data-feather="plus" class="w-6 h-6 me-1"></i> Tambah</button>
+                                    @endif
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            <div class="dd-fld">
+                <label for="kpi" class="dd-label">KPI</label>
+                <div class="intro-y overflow-x-auto dd-table-wrap">
+                    <table id="kpi" class="table table-bordered">
+                        <thead class="table-dark border-b-0">
+                            <tr>
+                                <th class="text-nowrap">ITEM</th>
+                                <th class="text-nowrap">BIL</th>
+                                <th class="text-nowrap">AMAUN (RM)</th>
+                                <th class="text-nowrap">JUMLAH</th>
+                                <th class="text-nowrap">CATATAN</th>
+                                <th class="text-nowrap"></th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white">
+                        </tbody>
+                        <tfoot class="bg-white">
+                            <tr class="kpi-footer-add-button intro-x text-center">
+                                <td colspan="6">
+                                    @if($view_mode)
+                                    No record.
+                                    @else
+                                    <button class="btn btn-outline-primary btn-sm me-1 mb-2" onclick="manageKpiItem('kpi', 'add')"><i data-feather="plus" class="w-6 h-6 me-1"></i> Tambah</button>
+                                    @endif
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                @error('total_kpi')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+            </div>
+            <div class="dd-fld dd-total">
+                <label for="total_dist" class="dd-label">PERUNTUKAN AGIHAN <span class="dd-req" aria-hidden="true">*</span></label>
+                <div class="input-group">
+                    <div class="input-group-text">RM</div> <input id="total_dist" name="total_dist" type="text" class="form-control input-mask" readonly data-inputmask="'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0'">
+                    <div class="input-group-text" id="grand_total_balance_check"></div>
+                </div>
+                @error('total_dist')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+                <p class="dd-help">Dikira daripada jumlah Asas Agihan. Nilai di sebelah kanan ialah baki dana selepas agihan ini.</p>
+            </div>
+        </div>
+    </section>
+
+    {{-- 5. Output, Outcome & Catatan --}}
+    <section class="dd-fcard intro-y">
+        <header class="dd-fcard-head">
+            <span class="dd-fcard-num">5</span>
+            <div>
+                <h3 class="dd-fcard-title">Output, Outcome &amp; Catatan</h3>
+                <p class="dd-fcard-sub">Impak yang dijangka daripada program/projek ini.</p>
+            </div>
+        </header>
+        <div class="dd-fcard-body">
+            <div class="dd-fld">
+                <label for="output" class="dd-label">OUTPUT/IMPACT PROGRAM/PROJECT <span class="dd-req" aria-hidden="true">*</span></label>
+                <textarea class="form-control @error('output') border-theme-6 @enderror" name="output" id="output" cols="30" rows="10" placeholder="OUTPUT/IMPACT PROGRAM/PROJECT" @if($view_mode) disabled @endif>{{ old('output') ?? ($plan_form->output ?? '')  }}</textarea>
+                @error('output')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+            </div>
+            <div class="dd-fld">
+                <label for="outcome" class="dd-label">OUTCOME PROGRAM/PROJECT <span class="dd-req" aria-hidden="true">*</span></label>
+                <textarea class="form-control @error('outcome') border-theme-6 @enderror" name="outcome" id="outcome" cols="30" rows="10" placeholder="OUTCOME PROGRAM/PROJECT" @if($view_mode) disabled @endif>{{ old('outcome') ?? ($plan_form->outcome ?? '')  }}</textarea>
+                @error('outcome')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+            </div>
+            <div class="dd-fld">
+                <label for="note" class="dd-label">CATATAN</label>
+                <textarea class="form-control" name="note" id="note" cols="30" rows="10" placeholder="CATATAN" @if($view_mode) disabled @endif>{{ old('note') ?? ($plan_form->notes ?? '')  }}</textarea>
+            </div>
+        </div>
+    </section>
+
+    @if(!$view_mode && in_array($plan->status, [1,4,5,6]))
+    <div class="dd-actionbar">
+        <span class="dd-actionbar-hint">Semak maklumat sebelum menghantar.</span>
+        <div class="dd-actionbar-btns">
+            <a href="{{ route('dana-ru.cadangan-agihan.index', ["year"=>$year,"type"=>getPlanType($plan->type),"plan_id"=>$plan->id]) }}" class="btn btn-light me-3">Batal</a>
+            <button type="submit" form="form_1" class="btn btn-primary">Hantar</button>
+        </div>
     </div>
+    @endif
+</form>
 </div>
 
 <x-dru.set-kpi />
