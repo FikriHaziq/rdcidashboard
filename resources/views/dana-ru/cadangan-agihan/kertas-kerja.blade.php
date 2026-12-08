@@ -2,6 +2,7 @@
 @slot("module") Dana RU @endslot
 @slot("submodule") Cadangan Agihan @endslot
 @push('custom-css')
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=25" rel="stylesheet" />
 <link rel="stylesheet" href="https://cdn.ckeditor.com/ckeditor5/43.0.0/ckeditor5.css" />
 <style>
 .ts-control {
@@ -42,110 +43,133 @@
 
 @endpush
 @slot('content')
-<x-title>Kertas Kerja Dana RU {{ $year }}</x-title>
-<div class="row gap-y-6 mt-5 justify-content-center">
-    <div class="intro-y col-12 col-xl-8">
-        <form id="form_1" action="{{ route('dana-ru.cadangan-agihan.kertas-kerja.store', $plan_id) }}" method="post">
-        @csrf
-            <div class="intro-y box p-5">
-                <div class="d-flex justify-content-between">
-                    <div class="input-group me-2 me-sm-2 w-1/2">
-                        <div class="input-group-text bg-theme-1 text-white">Template</div> 
-                        <select class="form-select bg-white" onchange="window.location.href = window.location.origin + '/dana-ru/cadangan-agihan/kertas-kerja/index/' + {{ $plan_id }} + '/' + this.value">
-                            <option value="">Default</option>
-                            @foreach ($template_lists as $list)
-                                <option value="{{ $list->id }}" @if ($template_id == $list->id) selected @endif>({{ $list->year }}) {{ $list->typeLabel }} [{{ $list->created_at }}]</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <a href="{{ route('doc-generator.kertas-kerja', $plan_id) }}" class="btn btn-primary">Jana Kertas Kerja</a>
-                </div>
-                <div class="alert alert-primary-soft d-flex py-2 pl-5 mt-10 align-items-center">
-                    <div class="text-gray-800 fw-medium">NO. RUJUKAN</div>
-                </div>
+{{-- Jana Kertas Kerja. Styled from dru-dashboard.css ("Kertas Kerja", .dd-kk): section cards, sortable section cards, CKEditor skin, sticky action bar.
+     Layout and wrappers only: the form, field names/ids, the clone templates' hooks (.move-icon, *-numbering-col, *-title-col, .del-button, .copy-content,
+     .accordion-button/.accordion-collapse, the single checkbox, label[for]) and the module script are unchanged. --}}
+@php $kkSec = 0; @endphp
+<div class="dru-dash dd-kk">
+<form id="form_1" action="{{ route('dana-ru.cadangan-agihan.kertas-kerja.store', $plan_id) }}" method="post">
+@csrf
+    @include('dana-ru.dashboard.partials.header', [
+        'eyebrow' => 'Dana RU · Cadangan Agihan',
+        'title' => 'Kertas Kerja Dana RU ' . $year,
+        'subtitle' => 'Sediakan kandungan kertas kerja, simpan, kemudian jana dokumen Word.',
+        'filter' => false,
+        'below' => 'dana-ru.cadangan-agihan.partials.kertas-kerja-tools',
+    ])
+
+    {{-- Maklumat dokumen --}}
+    <section class="dd-fcard intro-y">
+        <header class="dd-fcard-head">
+            <span class="dd-fcard-num">{{ ++$kkSec }}</span>
+            <div>
+                <h3 class="dd-fcard-title">Maklumat Dokumen</h3>
+                <p class="dd-fcard-sub">Nombor rujukan dan tajuk yang dicetak pada kepala kertas kerja.</p>
+            </div>
+        </header>
+        <div class="dd-fcard-body dd-fgrid dd-kk-meta">
+            <label class="dd-fld">
+                <span class="dd-label">NO. RUJUKAN</span>
                 <input type="text" name="no_rujukan" class="form-control w-100" placeholder="KERTAS KERJA UTM/JPU/11111/2023" value="{{ $no_rujukan->value ?? '' }}">
-                <div class="alert alert-primary-soft d-flex py-2 pl-5 mt-10 align-items-center">
-                    <div class="text-gray-800 fw-medium">TAJUK KERTAS KERJA</div>
-                </div>
+            </label>
+            <label class="dd-fld">
+                <span class="dd-label">TAJUK KERTAS KERJA</span>
                 <input type="text" name="tajuk_kertas_kerja" class="form-control w-100" value="{{ $tajuk_kertas_kerja->value ?? (\App\Models\Parameter::where('code', 'tajuk_kertas_kerja')->first()->parameter_name ?? '') }}">
-                <div class="report-box-2 intro-y mt-12 mt-sm-5">
-                    <div class="box d-sm-flex">
-                        <div class="d-flex flex-column justify-content-center flex-1 border-2 border-dotted rounded-2 bg-theme-14">
-                            <div class="d-flex p-5 align-item-center border-bottom border-gray-400 dark-border-dark-5">
-                                <ul class="nav nav-pills w-full w-lg-1/2 bg-theme-8 dark-bg-dark-2 rounded-2 p-1" id="pills-tab" role="tablist">
-                                    <li class="nav-item flex-1" role="presentation">
-                                        <button class="nav-link w-full py-1.5 px-2 active" id="terperinci-tab" data-bs-toggle="pill" data-bs-target="#terperinci" type="button" role="tab" aria-controls="terperinci" aria-selected="true">Terperinci</button>
-                                    </li>
-                                    <li class="nav-item flex-1" role="presentation">
-                                        <button class="nav-link w-full py-1.5 px-2" id="ringkasan-tab" data-bs-toggle="pill" data-bs-target="#ringkasan" type="button" role="tab" aria-controls="ringkasan" aria-selected="true">Ringkasan Eksekutif</button>
-                                    </li>
-                                </ul>
-                            </div>
-                            <div class="tab-content" id="pills-tabContent">
-                                <div class="px-5 tab-pane fade show active" id="terperinci" role="tabpanel" aria-labelledby="terperinci-tab">
-                                    <div id="terperinci_container" class="intro-y d-flex flex-column">
-                                        @php $doc_numbering = $doc_templates->where('type', 'terperinci')->first(); @endphp
-                                        <label class="alert alert-primary-soft w-1/4 py-2 pl-5 my-5" for="terperinci_numbering_check">
-                                            <div class="d-flex">
-                                                <input id="terperinci_numbering_check" name="terperinci_numbering_check" type="checkbox" class="form-check-input border border-black" @if(($doc_numbering->numbering_check ?? 0) == 1) checked @endif onchange="toggleNumbering('terperinci')">
-                                                <label class="text-gray-700 cursor-pointer select-none" for="terperinci_numbering_check">Custom numbering</label>
-                                            </div>
-                                        </label>
-                                        <div id="terperinci_sortable" class="accordion"></div>
-                                    </div>
-                                    <button type="button" onclick="addContent()" class="btn btn-dark w-full mb-5">ADD</button>
-                                </div>
-                                <div class="p-5 tab-pane fade" id="ringkasan" role="tabpanel" aria-labelledby="ringkasan-tab">
-                                    <div id="ringkasan_container" class="intro-y d-flex flex-column">
-                                        @php $r_doc_numbering = $doc_templates->where('type', 'ringkasan')->first(); @endphp
-                                        <label class="alert alert-primary-soft w-1/4 py-2 pl-5 my-5" for="ringkasan_numbering_check">
-                                            <div class="d-flex">
-                                                <input id="ringkasan_numbering_check" name="ringkasan_numbering_check" type="checkbox" class="form-check-input border border-black" @if(($r_doc_numbering->numbering_check ?? 0) == 1) checked @endif onchange="toggleNumbering('ringkasan')">
-                                                <label class="text-gray-700 cursor-pointer select-none" for="ringkasan_numbering_check">Custom numbering</label>
-                                            </div>
-                                        </label>
-                                        <div id="ringkasan_sortable" class="accordion"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            </label>
+        </div>
+    </section>
+
+    {{-- Kandungan (Terperinci / Ringkasan Eksekutif) --}}
+    <section class="dd-fcard intro-y">
+        <header class="dd-fcard-head dd-kk-content-head">
+            <span class="dd-fcard-num">{{ ++$kkSec }}</span>
+            <div class="me-auto">
+                <h3 class="dd-fcard-title">Kandungan Kertas Kerja</h3>
+                <p class="dd-fcard-sub">Seret <span class="dd-kk-inline-handle" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="19" r="1"></circle><circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="19" r="1"></circle></svg></span> untuk menyusun bahagian; susunan Ringkasan Eksekutif mengikut Terperinci.</p>
+            </div>
+            <ul class="nav nav-pills dd-kk-tabs" id="pills-tab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="terperinci-tab" data-bs-toggle="pill" data-bs-target="#terperinci" type="button" role="tab" aria-controls="terperinci" aria-selected="true">Terperinci</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="ringkasan-tab" data-bs-toggle="pill" data-bs-target="#ringkasan" type="button" role="tab" aria-controls="ringkasan" aria-selected="true">Ringkasan Eksekutif</button>
+                </li>
+            </ul>
+        </header>
+        <div class="tab-content dd-fcard-body dd-kk-tabbody" id="pills-tabContent">
+            <div class="tab-pane fade show active" id="terperinci" role="tabpanel" aria-labelledby="terperinci-tab">
+                <div id="terperinci_container" class="d-flex flex-column">
+                    @php $doc_numbering = $doc_templates->where('type', 'terperinci')->first(); @endphp
+                    <label class="dd-kk-switch" for="terperinci_numbering_check">
+                        <input id="terperinci_numbering_check" name="terperinci_numbering_check" type="checkbox" class="form-check-input" @if(($doc_numbering->numbering_check ?? 0) == 1) checked @endif onchange="toggleNumbering('terperinci')">
+                        <span>Penomboran tersuai</span>
+                    </label>
+                    <div id="terperinci_sortable" class="accordion dd-kk-list"></div>
                 </div>
-                @if(count($cadangan_agihan_lists) > 0)
-                <div class="alert alert-primary-soft d-flex py-2 pl-5 mt-10 align-items-center">
-                    <div class="text-gray-800 fw-medium">SENARAI CADANGAN AGIHAN</div>
+                <button type="button" onclick="addContent()" class="btn dd-add-btn w-full"><i data-feather="plus" class="w-4 h-4 me-1"></i> Tambah bahagian</button>
+            </div>
+            <div class="tab-pane fade" id="ringkasan" role="tabpanel" aria-labelledby="ringkasan-tab">
+                <div id="ringkasan_container" class="d-flex flex-column">
+                    @php $r_doc_numbering = $doc_templates->where('type', 'ringkasan')->first(); @endphp
+                    <label class="dd-kk-switch" for="ringkasan_numbering_check">
+                        <input id="ringkasan_numbering_check" name="ringkasan_numbering_check" type="checkbox" class="form-check-input" @if(($r_doc_numbering->numbering_check ?? 0) == 1) checked @endif onchange="toggleNumbering('ringkasan')">
+                        <span>Penomboran tersuai</span>
+                    </label>
+                    <div id="ringkasan_sortable" class="accordion dd-kk-list"></div>
                 </div>
-                <div class="alert alert-warning-soft d-flex py-2 pl-5 mt-5 align-items-center">
-                    <div class="input-group me-2 me-sm-2 w-full">
-                        <div class="input-group-text bg-theme-1 text-white">Cadangan Agihan</div> 
-                        <select class="form-select bg-white" name="cadangan_agihan">
-                            <option value="">Tiada</option>
-                            @foreach ($cadangan_agihan_lists as $list)
-                                <option value="{{ $list->id }}" @if (($cadangan_agihan->value ?? null) == $list->id) selected @endif>{{ 'RM '.number_format($list->amount, 2, '.', ',') }} [{{ $list->created_at }}]</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-                @endif
-                @if(count($cadangan_agihan_semula_lists) > 0)
-                <div class="alert alert-primary-soft d-flex py-2 pl-5 mt-10 align-items-center">
-                    <div class="text-gray-800 fw-medium">SENARAI CADANGAN AGIHAN SEMULA</div>
-                </div>
-                <div class="alert alert-warning-soft d-flex py-2 pl-5 mt-5 align-items-center">
-                    <div class="input-group me-2 me-sm-2 w-full">
-                        <div class="input-group-text bg-theme-1 text-white">Agihan Semula</div> 
-                        <select class="form-select bg-white" name="agihan_semula">
-                            <option value="">Tiada</option>
-                            @foreach ($cadangan_agihan_semula_lists as $list)
-                                <option value="{{ $list->id }}" @if (($agihan_semula->value ?? null) == $list->id) selected @endif>{{ 'RM '.number_format($list->amount, 2, '.', ',') }} [{{ $list->created_at }}]</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-                @endif
-                <div class="alert alert-primary-soft d-flex py-2 pl-5 mt-5 align-items-center">
-                    <div class="text-gray-800 fw-medium">DISEDIAKAN OLEH</div>
-                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- Senarai cadangan agihan / agihan semula --}}
+    @if(count($cadangan_agihan_lists) > 0 || count($cadangan_agihan_semula_lists) > 0)
+    <section class="dd-fcard intro-y">
+        <header class="dd-fcard-head">
+            <span class="dd-fcard-num">{{ ++$kkSec }}</span>
+            <div>
+                <h3 class="dd-fcard-title">Cadangan Agihan Berkaitan</h3>
+                <p class="dd-fcard-sub">Pilih cadangan agihan lain tahun ini untuk dimuatkan bersama.</p>
+            </div>
+        </header>
+        <div class="dd-fcard-body dd-fgrid">
+            @if(count($cadangan_agihan_lists) > 0)
+            <label class="dd-fld">
+                <span class="dd-label">SENARAI CADANGAN AGIHAN</span>
+                <select class="form-select bg-white" name="cadangan_agihan">
+                    <option value="">Tiada</option>
+                    @foreach ($cadangan_agihan_lists as $list)
+                        <option value="{{ $list->id }}" @if (($cadangan_agihan->value ?? null) == $list->id) selected @endif>{{ 'RM '.number_format($list->amount, 2, '.', ',') }} [{{ $list->created_at }}]</option>
+                    @endforeach
+                </select>
+            </label>
+            @endif
+            @if(count($cadangan_agihan_semula_lists) > 0)
+            <label class="dd-fld">
+                <span class="dd-label">SENARAI CADANGAN AGIHAN SEMULA</span>
+                <select class="form-select bg-white" name="agihan_semula">
+                    <option value="">Tiada</option>
+                    @foreach ($cadangan_agihan_semula_lists as $list)
+                        <option value="{{ $list->id }}" @if (($agihan_semula->value ?? null) == $list->id) selected @endif>{{ 'RM '.number_format($list->amount, 2, '.', ',') }} [{{ $list->created_at }}]</option>
+                    @endforeach
+                </select>
+            </label>
+            @endif
+        </div>
+    </section>
+    @endif
+
+    {{-- Pengesahan: Disediakan / Disahkan / Diperakukan oleh (entries cloned by addPerson) --}}
+    <section class="dd-fcard intro-y">
+        <header class="dd-fcard-head">
+            <span class="dd-fcard-num">{{ ++$kkSec }}</span>
+            <div>
+                <h3 class="dd-fcard-title">Pengesahan</h3>
+                <p class="dd-fcard-sub">Nama dan jawatan pegawai pada ruangan tandatangan.</p>
+            </div>
+        </header>
+        <div class="dd-fcard-body dd-kk-people">
+            <div class="dd-kk-group">
+                <h4 class="dd-label">DISEDIAKAN OLEH</h4>
                 <div id="prepared_by_container">
                     @php
                         $preparedByName = $doc_templates->where('type', 'prepared_by_name');
@@ -154,43 +178,35 @@
                     @php
                         $preparedByRole = $doc_templates->where('type', 'prepared_by_role')->where('order', $item->order)->first();
                     @endphp
-                    <div class="alert alert-secondary-soft d-flex py-2 pl-5 mt-5 align-items-center prepared_by_entry">
-                        <div class="grid columns-12 gap-6 mt-2 pb-2 w-full">
-                            <div class="g-col-11 d-flex flex-column">
-                                <div class="input-group">
-                                    <div class="input-group-text bg-theme-1 text-white">NAMA</div> <input id="@if($key == 0) prepared_by_name @else prepared_by_name_{{$key+1}} @endif" name="prepared_by_name[]" type="text" value="{{ $item->value }}" class="form-control bg-white" placeholder="NAMA" aria-describedby="@if($key == 0) prepared_by_name @else prepared_by_name_{{$key+1}} @endif">
-                                </div>
-                                <div class="input-group mt-2">
-                                    <div class="input-group-text bg-theme-1 text-white">JAWATAN</div> <input id="@if($key == 0) prepared_by_role @else prepared_by_role_{{$key+1}} @endif" name="prepared_by_role[]" type="text" value="{{ $preparedByRole->value ?? null }}" class="form-control bg-white" placeholder="JAWATAN" aria-describedby="@if($key == 0) prepared_by_role @else prepared_by_role_{{$key+1}} @endif">
-                                </div>
+                    <div class="dd-kk-person prepared_by_entry">
+                        <div class="dd-kk-person-fields">
+                            <div class="input-group">
+                                <div class="input-group-text">NAMA</div> <input id="@if($key == 0) prepared_by_name @else prepared_by_name_{{$key+1}} @endif" name="prepared_by_name[]" type="text" value="{{ $item->value }}" class="form-control bg-white" placeholder="NAMA" aria-describedby="@if($key == 0) prepared_by_name @else prepared_by_name_{{$key+1}} @endif">
                             </div>
-                            <div class="g-col-1 d-flex align-items-center justify-content-end">
-                                <button type="button" onclick="removePerson(this, 'prepared_by')" class="btn btn-danger del-button">DEL</button>
+                            <div class="input-group">
+                                <div class="input-group-text">JAWATAN</div> <input id="@if($key == 0) prepared_by_role @else prepared_by_role_{{$key+1}} @endif" name="prepared_by_role[]" type="text" value="{{ $preparedByRole->value ?? null }}" class="form-control bg-white" placeholder="JAWATAN" aria-describedby="@if($key == 0) prepared_by_role @else prepared_by_role_{{$key+1}} @endif">
                             </div>
                         </div>
+                        <button type="button" onclick="removePerson(this, 'prepared_by')" class="btn dd-kk-del del-button" title="Padam" aria-label="Padam"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
                     </div>
                     @empty
-                    <div class="alert alert-secondary-soft d-flex py-2 pl-5 mt-5 align-items-center prepared_by_entry">
-                        <div class="grid columns-12 gap-6 mt-2 pb-2 w-full">
-                            <div class="g-col-11 d-flex flex-column">
-                                <div class="input-group">
-                                    <div class="input-group-text bg-theme-1 text-white">NAMA</div> <input id="prepared_by_name" name="prepared_by_name[]" type="text" value="" class="form-control bg-white" placeholder="NAMA" aria-describedby="prepared_by_name">
-                                </div>
-                                <div class="input-group mt-2">
-                                    <div class="input-group-text bg-theme-1 text-white">JAWATAN</div> <input id="prepared_by_role" name="prepared_by_role[]" type="text" value="" class="form-control bg-white" placeholder="JAWATAN" aria-describedby="prepared_by_role">
-                                </div>
+                    <div class="dd-kk-person prepared_by_entry">
+                        <div class="dd-kk-person-fields">
+                            <div class="input-group">
+                                <div class="input-group-text">NAMA</div> <input id="prepared_by_name" name="prepared_by_name[]" type="text" value="" class="form-control bg-white" placeholder="NAMA" aria-describedby="prepared_by_name">
                             </div>
-                            <div class="g-col-1 d-flex align-items-center justify-content-end">
-                                <button type="button" onclick="removePerson(this, 'prepared_by')" class="btn btn-danger del-button">DEL</button>
+                            <div class="input-group">
+                                <div class="input-group-text">JAWATAN</div> <input id="prepared_by_role" name="prepared_by_role[]" type="text" value="" class="form-control bg-white" placeholder="JAWATAN" aria-describedby="prepared_by_role">
                             </div>
                         </div>
+                        <button type="button" onclick="removePerson(this, 'prepared_by')" class="btn dd-kk-del del-button" title="Padam" aria-label="Padam"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
                     </div>
                     @endforelse
                 </div>
-                <button type="button" onclick="addPerson('prepared_by')" class="btn btn-outline-dark w-full">ADD</button>
-                <div class="alert alert-primary-soft d-flex py-2 pl-5 mt-10 align-items-center">
-                    <div class="text-gray-800 fw-medium">DISAHKAN OLEH</div>
-                </div>
+                <button type="button" onclick="addPerson('prepared_by')" class="btn dd-add-btn w-full"><i data-feather="user-plus" class="w-4 h-4 me-1"></i> Tambah pegawai</button>
+            </div>
+            <div class="dd-kk-group">
+                <h4 class="dd-label">DISAHKAN OLEH</h4>
                 <div id="verified_by_container">
                     @php
                         $verifiedByName = $doc_templates->where('type', 'verified_by_name');
@@ -199,43 +215,35 @@
                     @php
                         $verifiedByRole = $doc_templates->where('type', 'verified_by_role')->where('order', $item->order)->first();
                     @endphp
-                    <div class="alert alert-secondary-soft d-flex py-2 pl-5 mt-5 align-items-center verified_by_entry">
-                        <div class="grid columns-12 gap-6 mt-2 pb-2 w-full">
-                            <div class="g-col-11 d-flex flex-column">
-                                <div class="input-group">
-                                    <div class="input-group-text bg-theme-1 text-white">NAMA</div> <input id="@if($key == 0) verified_by_name @else verified_by_name_{{$key+1}} @endif" name="verified_by_name[]" type="text" value="{{ $item->value }}" class="form-control bg-white" placeholder="NAMA" aria-describedby="@if($key == 0) verified_by_name @else verified_by_name_{{$key+1}} @endif">
-                                </div>
-                                <div class="input-group mt-2">
-                                    <div class="input-group-text bg-theme-1 text-white">JAWATAN</div> <input id="@if($key == 0) verified_by_role @else verified_by_role_{{$key+1}} @endif" name="verified_by_role[]" type="text" value="{{ $verifiedByRole->value ?? null }}" class="form-control bg-white" placeholder="JAWATAN" aria-describedby="@if($key == 0) verified_by_role @else verified_by_role_{{$key+1}} @endif">
-                                </div>
+                    <div class="dd-kk-person verified_by_entry">
+                        <div class="dd-kk-person-fields">
+                            <div class="input-group">
+                                <div class="input-group-text">NAMA</div> <input id="@if($key == 0) verified_by_name @else verified_by_name_{{$key+1}} @endif" name="verified_by_name[]" type="text" value="{{ $item->value }}" class="form-control bg-white" placeholder="NAMA" aria-describedby="@if($key == 0) verified_by_name @else verified_by_name_{{$key+1}} @endif">
                             </div>
-                            <div class="g-col-1 d-flex align-items-center justify-content-end">
-                                <button type="button" onclick="removePerson(this, 'verified_by')" class="btn btn-danger del-button">DEL</button>
+                            <div class="input-group">
+                                <div class="input-group-text">JAWATAN</div> <input id="@if($key == 0) verified_by_role @else verified_by_role_{{$key+1}} @endif" name="verified_by_role[]" type="text" value="{{ $verifiedByRole->value ?? null }}" class="form-control bg-white" placeholder="JAWATAN" aria-describedby="@if($key == 0) verified_by_role @else verified_by_role_{{$key+1}} @endif">
                             </div>
                         </div>
+                        <button type="button" onclick="removePerson(this, 'verified_by')" class="btn dd-kk-del del-button" title="Padam" aria-label="Padam"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
                     </div>
                     @empty
-                    <div class="alert alert-secondary-soft d-flex py-2 pl-5 mt-5 align-items-center verified_by_entry">
-                        <div class="grid columns-12 gap-6 mt-2 pb-2 w-full">
-                            <div class="g-col-11 d-flex flex-column">
-                                <div class="input-group">
-                                    <div class="input-group-text bg-theme-1 text-white">NAMA</div> <input id="verified_by_name" name="verified_by_name[]" type="text" value="" class="form-control bg-white" placeholder="NAMA" aria-describedby="verified_by_name">
-                                </div>
-                                <div class="input-group mt-2">
-                                    <div class="input-group-text bg-theme-1 text-white">JAWATAN</div> <input id="verified_by_role" name="verified_by_role[]" type="text" value="" class="form-control bg-white" placeholder="JAWATAN" aria-describedby="verified_by_role">
-                                </div>
+                    <div class="dd-kk-person verified_by_entry">
+                        <div class="dd-kk-person-fields">
+                            <div class="input-group">
+                                <div class="input-group-text">NAMA</div> <input id="verified_by_name" name="verified_by_name[]" type="text" value="" class="form-control bg-white" placeholder="NAMA" aria-describedby="verified_by_name">
                             </div>
-                            <div class="g-col-1 d-flex align-items-center justify-content-end">
-                                <button type="button" onclick="removePerson(this, 'verified_by')" class="btn btn-danger del-button">DEL</button>
+                            <div class="input-group">
+                                <div class="input-group-text">JAWATAN</div> <input id="verified_by_role" name="verified_by_role[]" type="text" value="" class="form-control bg-white" placeholder="JAWATAN" aria-describedby="verified_by_role">
                             </div>
                         </div>
+                        <button type="button" onclick="removePerson(this, 'verified_by')" class="btn dd-kk-del del-button" title="Padam" aria-label="Padam"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
                     </div>
                     @endforelse
                 </div>
-                <button type="button" onclick="addPerson('verified_by')" class="btn btn-outline-dark w-full">ADD</button>
-                <div class="alert alert-primary-soft d-flex py-2 pl-5 mt-5 align-items-center">
-                    <div class="text-gray-800 fw-medium">DIPERAKUKAN OLEH</div>
-                </div>
+                <button type="button" onclick="addPerson('verified_by')" class="btn dd-add-btn w-full"><i data-feather="user-plus" class="w-4 h-4 me-1"></i> Tambah pegawai</button>
+            </div>
+            <div class="dd-kk-group">
+                <h4 class="dd-label">DIPERAKUKAN OLEH</h4>
                 <div id="confirmed_by_container">
                     @php
                         $confirmedByName = $doc_templates->where('type', 'confirmed_by_name');
@@ -244,79 +252,66 @@
                     @php
                         $confirmedByRole = $doc_templates->where('type', 'confirmed_by_role')->where('order', $item->order)->first();
                     @endphp
-                    <div class="alert alert-secondary-soft d-flex py-2 pl-5 mt-5 align-items-center confirmed_by_entry">
-                        <div class="grid columns-12 gap-6 mt-2 pb-2 w-full">
-                            <div class="g-col-11 d-flex flex-column">
-                                <div class="input-group">
-                                    <div class="input-group-text bg-theme-1 text-white">NAMA</div> <input id="@if($key == 0) confirmed_by_name @else confirmed_by_name_{{$key+1}} @endif" name="confirmed_by_name[]" type="text" value="{{ $item->value }}" class="form-control bg-white" placeholder="NAMA" aria-describedby="@if($key == 0) confirmed_by_name @else confirmed_by_name_{{$key+1}} @endif">
-                                </div>
-                                <div class="input-group mt-2">
-                                    <div class="input-group-text bg-theme-1 text-white">JAWATAN</div> <input id="@if($key == 0) confirmed_by_role @else confirmed_by_role_{{$key+1}} @endif" name="confirmed_by_role[]" type="text" value="{{ $confirmedByRole->value ?? null }}" class="form-control bg-white" placeholder="JAWATAN" aria-describedby="@if($key == 0) confirmed_by_role @else confirmed_by_role_{{$key+1}} @endif">
-                                </div>
+                    <div class="dd-kk-person confirmed_by_entry">
+                        <div class="dd-kk-person-fields">
+                            <div class="input-group">
+                                <div class="input-group-text">NAMA</div> <input id="@if($key == 0) confirmed_by_name @else confirmed_by_name_{{$key+1}} @endif" name="confirmed_by_name[]" type="text" value="{{ $item->value }}" class="form-control bg-white" placeholder="NAMA" aria-describedby="@if($key == 0) confirmed_by_name @else confirmed_by_name_{{$key+1}} @endif">
                             </div>
-                            <div class="g-col-1 d-flex align-items-center justify-content-end">
-                                <button type="button" onclick="removePerson(this, 'confirmed_by')" class="btn btn-danger del-button">DEL</button>
+                            <div class="input-group">
+                                <div class="input-group-text">JAWATAN</div> <input id="@if($key == 0) confirmed_by_role @else confirmed_by_role_{{$key+1}} @endif" name="confirmed_by_role[]" type="text" value="{{ $confirmedByRole->value ?? null }}" class="form-control bg-white" placeholder="JAWATAN" aria-describedby="@if($key == 0) confirmed_by_role @else confirmed_by_role_{{$key+1}} @endif">
                             </div>
                         </div>
+                        <button type="button" onclick="removePerson(this, 'confirmed_by')" class="btn dd-kk-del del-button" title="Padam" aria-label="Padam"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
                     </div>
                     @empty
-                    <div class="alert alert-secondary-soft d-flex py-2 pl-5 mt-5 align-items-center confirmed_by_entry">
-                        <div class="grid columns-12 gap-6 mt-2 pb-2 w-full">
-                            <div class="g-col-11 d-flex flex-column">
-                                <div class="input-group">
-                                    <div class="input-group-text bg-theme-1 text-white">NAMA</div> <input id="confirmed_by_name" name="confirmed_by_name[]" type="text" value="" class="form-control bg-white" placeholder="NAMA" aria-describedby="confirmed_by_name">
-                                </div>
-                                <div class="input-group mt-2">
-                                    <div class="input-group-text bg-theme-1 text-white">JAWATAN</div> <input id="confirmed_by_role" name="confirmed_by_role[]" type="text" value="" class="form-control bg-white" placeholder="JAWATAN" aria-describedby="confirmed_by_role">
-                                </div>
+                    <div class="dd-kk-person confirmed_by_entry">
+                        <div class="dd-kk-person-fields">
+                            <div class="input-group">
+                                <div class="input-group-text">NAMA</div> <input id="confirmed_by_name" name="confirmed_by_name[]" type="text" value="" class="form-control bg-white" placeholder="NAMA" aria-describedby="confirmed_by_name">
                             </div>
-                            <div class="g-col-1 d-flex align-items-center justify-content-end">
-                                <button type="button" onclick="removePerson(this, 'confirmed_by')" class="btn btn-danger del-button">DEL</button>
+                            <div class="input-group">
+                                <div class="input-group-text">JAWATAN</div> <input id="confirmed_by_role" name="confirmed_by_role[]" type="text" value="" class="form-control bg-white" placeholder="JAWATAN" aria-describedby="confirmed_by_role">
                             </div>
                         </div>
+                        <button type="button" onclick="removePerson(this, 'confirmed_by')" class="btn dd-kk-del del-button" title="Padam" aria-label="Padam"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
                     </div>
                     @endforelse
                 </div>
-                <button type="button" onclick="addPerson('confirmed_by')" class="btn btn-outline-dark w-full">ADD</button>
-                <div class="mt-5 d-flex justify-content-end">
-                    <a href="{{ route('dana-ru.cadangan-agihan.index', $year) }}" class="btn btn-light me-3">Batal</a>
-                    <button type="submit" form="form_1" class="btn btn-primary">Simpan</button>
-                </div>
+                <button type="button" onclick="addPerson('confirmed_by')" class="btn dd-add-btn w-full"><i data-feather="user-plus" class="w-4 h-4 me-1"></i> Tambah pegawai</button>
             </div>
-        </form>
+        </div>
+    </section>
+
+    <div class="dd-actionbar">
+        <span class="dd-actionbar-hint">Simpan dahulu — dokumen dijana daripada kandungan yang telah disimpan.</span>
+        <div class="dd-actionbar-btns">
+            <a href="{{ route('dana-ru.cadangan-agihan.index', $year) }}" class="btn btn-light">Batal</a>
+            <button type="submit" form="form_1" class="btn btn-primary">Simpan</button>
+        </div>
     </div>
-</div>
+</form>
 <div class="d-none">
     <div id="clone_terperinci">
-        <div class="accordion-item terperinci_entry p-5 mb-5 bg-white rounded-2">
-            <div class="accordion-header">
-                <div class="grid columns-12">
-                    <div class="g-col-11">
-                        <div class="alert alert-primary-soft grid columns-12 gap-6 py-2 ps-10 mb-0 align-items-center w-full">
-                            <div class="position-absolute move-icon"><i data-feather="move" class="w-5 h-5 text-gray-800"></i></div>
-                            <div class="g-col-1 terperinci-numbering-col d-none">
-                                <input type="text" id="terperinci_numbering" name="terperinci_numbering[]" class="form-control" value="" style="background: white">
-                            </div>
-                            <div class="g-col-11 terperinci-title-col">
-                                <input type="text" id="terperinci_title" name="terperinci_title[]" class="form-control" value="" style="background: white">
-                            </div>
-                            <div class="g-col-1 d-flex align-items-center justify-content-end">
-                                <button type="button" onclick="removeContent(this, 'terperinci')" class="btn btn-danger del-button">DEL</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="g-col-1">
-                        <button class="accordion-button h-full w-full" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne"></button>
-                    </div>
+        <div class="accordion-item terperinci_entry dd-kk-sec">
+            <div class="accordion-header dd-kk-sec-head">
+                <div class="move-icon dd-kk-handle" title="Seret untuk susun semula"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="19" r="1"></circle><circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="19" r="1"></circle></svg></div>
+                <span class="dd-kk-num" aria-hidden="true"></span>
+                <div class="g-col-1 terperinci-numbering-col d-none dd-kk-numcol">
+                    <input type="text" id="terperinci_numbering" name="terperinci_numbering[]" class="form-control" value="" placeholder="No." aria-label="Nombor bahagian">
                 </div>
+                <div class="g-col-11 terperinci-title-col dd-kk-titlecol">
+                    <input type="text" id="terperinci_title" name="terperinci_title[]" class="form-control" value="" placeholder="Tajuk bahagian" aria-label="Tajuk bahagian">
+                </div>
+                <button type="button" onclick="removeContent(this, 'terperinci')" class="btn dd-kk-del del-button" title="Padam bahagian" aria-label="Padam bahagian"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
+                <button class="accordion-button dd-kk-collapse" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne" title="Buka / tutup"></button>
             </div>
             <div class="accordion-collapse collapse show">
-                <div class="accordion-body">
-                    <div class="d-flex">
+                <div class="accordion-body dd-kk-sec-body">
+                    <div class="d-flex dd-kk-sec-tools">
                         <input id="terperinci_default" type="hidden" value="">
                         <input type="hidden" id="terperinci_check" name="terperinci_check[]" value='1'>
-                        <input type="checkbox" class="form-check-input border mb-2">
-                        <label class="text-gray-700 cursor-pointer select-none" for="terperinci_check">Tanda Jika Perlu.</label>
+                        <input type="checkbox" class="form-check-input">
+                        <label class="cursor-pointer select-none" for="terperinci_check">Tanda Jika Perlu.</label>
                     </div>
                     <textarea class="terperinci-desc" id="terperinci_desc" name="terperinci_desc[]"></textarea>
                 </div>
@@ -324,35 +319,28 @@
         </div>
     </div>
     <div id="clone_ringkasan">
-        <div class="accordion-item ringkasan_entry p-5 mb-5 bg-white rounded-2">
-            <div class="accordion-header">
-                <div class="grid columns-12">
-                    <div class="g-col-11">
-                        <div class="alert alert-primary-soft grid columns-12 gap-6 py-2 pl-5 mb-0 align-items-center w-full">
-                            <div class="g-col-1 ringkasan-numbering-col d-none">
-                                <input type="text" id="ringkasan_numbering" name="ringkasan_numbering[]" class="form-control" value="" style="background: white">
-                            </div>
-                            <div class="g-col-12 ringkasan-title-col">
-                                <input type="text" id="ringkasan_title" name="ringkasan_title[]" class="form-control" value="" style="background: white">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="g-col-1">
-                        <button class="accordion-button h-full w-full" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne"></button>
-                    </div>
+        <div class="accordion-item ringkasan_entry dd-kk-sec">
+            <div class="accordion-header dd-kk-sec-head">
+                <span class="dd-kk-num" aria-hidden="true"></span>
+                <div class="g-col-1 ringkasan-numbering-col d-none dd-kk-numcol">
+                    <input type="text" id="ringkasan_numbering" name="ringkasan_numbering[]" class="form-control" value="" placeholder="No." aria-label="Nombor bahagian">
                 </div>
+                <div class="g-col-12 ringkasan-title-col dd-kk-titlecol">
+                    <input type="text" id="ringkasan_title" name="ringkasan_title[]" class="form-control" value="" placeholder="Tajuk bahagian" aria-label="Tajuk bahagian">
+                </div>
+                <button class="accordion-button dd-kk-collapse" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne" title="Buka / tutup"></button>
             </div>
             <div class="accordion-collapse collapse show">
-                <div class="accordion-body">
-                    <div class="d-flex">
+                <div class="accordion-body dd-kk-sec-body">
+                    <div class="d-flex dd-kk-sec-tools">
                         <div class="d-flex me-auto">
                             <input id="ringkasan_default" type="hidden" value="">
                             <input type="hidden" id="ringkasan_check" name="ringkasan_check[]" value='1'>
-                            <input type="checkbox" class="form-check-input border mb-2" checked>
-                            <label class="text-gray-700 cursor-pointer select-none" for="ringkasan_check">Tanda Jika Perlu.</label>
+                            <input type="checkbox" class="form-check-input" checked>
+                            <label class="cursor-pointer select-none" for="ringkasan_check">Tanda Jika Perlu.</label>
                         </div>
                         <div class="d-flex">
-                            <button type="button" class="btn btn-sm btn-rounded-dark mb-2 copy-content">Salin dari konten terperinci</button>
+                            <button type="button" class="btn btn-sm dd-kk-copy copy-content">Salin dari konten terperinci</button>
                         </div>
                     </div>
                     <textarea class="ringkasan-desc" id="ringkasan_desc" name="ringkasan_desc[]"></textarea>
@@ -360,6 +348,7 @@
             </div>
         </div>
     </div>
+</div>
 </div>
 @endslot
 @push('custom-js')
