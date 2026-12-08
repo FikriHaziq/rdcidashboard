@@ -1,5 +1,5 @@
 /*
- * Dana RU dashboards (BPKI, MRUN, Agihan Program) — page-scoped styles. Everything sits under .dru-dash,
+ * Dana RU pages (BPKI, MRUN, Agihan Program dashboards and the Carian landing) — page-scoped styles. Everything sits under .dru-dash,
  * so the shared dashboard.css (also used by the Carian pages) is untouched.
  */
 .dru-dash {
@@ -134,6 +134,33 @@
 .dru-dash .dd-table-wrap .table { margin-bottom: 0; }
 .dru-dash .dd-table-wrap div.dt-container { padding: 0; }
 .dru-dash .dd-table-wrap div.dt-container .row { margin-left: 0; margin-right: 0; } /* DataTables' Bootstrap gutters would add a 12px sideways scroll */
+
+/* ---------- shortcut cards (Carian landing) ---------- */
+.dru-dash .dd-shortcut {
+    width: 100%; display: flex; flex-direction: column; gap: 1rem; padding: 1.4rem 1.4rem 1.2rem;
+    background: var(--dd-card); border-radius: var(--dd-radius); box-shadow: var(--dd-shadow);
+    border: 1px solid transparent; border-top: 4px solid var(--dd-accent); color: var(--dd-ink); text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.dru-dash .dd-shortcut:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05), 0 14px 32px rgba(15, 23, 42, 0.12); color: var(--dd-ink); }
+.dru-dash .dd-shortcut:focus-visible { outline: 3px solid var(--dd-accent); outline-offset: 3px; }
+.dru-dash .dd-shortcut-icon {
+    width: 3rem; height: 3rem; border-radius: 12px; display: grid; place-items: center;
+    color: var(--dd-accent); background: color-mix(in srgb, var(--dd-accent) 12%, #fff);
+}
+.dru-dash .dd-shortcut-text { display: flex; flex-direction: column; gap: 0.3rem; flex: 1; }
+.dru-dash .dd-shortcut-title { font-size: 1.1rem; font-weight: 700; }
+.dru-dash .dd-shortcut-desc { font-size: 0.88rem; color: var(--dd-muted); line-height: 1.45; }
+.dru-dash .dd-shortcut-open {
+    display: inline-flex; align-items: center; gap: 0.35rem; align-self: flex-start;
+    font-size: 0.85rem; font-weight: 600; color: var(--dd-accent);
+}
+.dru-dash .dd-shortcut:hover .dd-shortcut-open svg { transform: translateX(3px); }
+.dru-dash .dd-shortcut-open svg { transition: transform 0.15s ease; }
+@media (prefers-reduced-motion: reduce) {
+    .dru-dash .dd-shortcut, .dru-dash .dd-shortcut-open svg { transition: none; }
+    .dru-dash .dd-shortcut:hover { transform: none; }
+}
 
 /* ---------- responsive ---------- */
 @media (max-width: 991.98px) {
