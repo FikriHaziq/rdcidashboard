@@ -2,6 +2,7 @@
 @slot("module") Dana RU @endslot
 @slot("submodule") Pengesahan Agihan @endslot
 @push('custom-css')
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=16" rel="stylesheet" />
 <style>
     .upload-mail {
         border-top-left-radius: 0 !important;

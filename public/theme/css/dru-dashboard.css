@@ -1,5 +1,5 @@
 /*
- * Dana RU pages (BPKI, MRUN, Agihan Program, Carian landing + search pages, Cadangan Agihan + Keseluruhan) — page-scoped styles. Everything sits under .dru-dash,
+ * Dana RU pages (BPKI, MRUN, Agihan Program, Carian landing + search pages, Cadangan Agihan + Keseluruhan, summary cards) — page-scoped styles. Everything sits under .dru-dash,
  * so the shared dashboard.css (also used by the Carian pages) is untouched.
  */
 .dru-dash {
@@ -211,16 +211,7 @@
 .dru-dash .dd-planbar > .g-col-12 > .intro-y > .btn-primary { background: #eef2ff; border-color: #eef2ff; color: #1c3faa; }
 .dru-dash .dd-planbar > .g-col-12 > .intro-y > .btn-primary:hover { background: #e0e7ff; border-color: #e0e7ff; }
 .dru-dash .dd-planbar > .g-col-12 > .intro-y > .btn-dark { background: #1c3faa; border-color: #1c3faa; color: #fff; }
-/* summary (x-dru.infography) */
 .dru-dash .dd-ca-grid { margin-top: 0.5rem; }
-.dru-dash .dd-ca-grid > [class*="g-col-"] > .intro-y.h-10 { height: 1.75rem !important; display: flex !important; align-items: flex-end; margin-top: 0.75rem; } /* same height for the labelled and the empty label row, so the cards line up at the top */
-.dru-dash .dd-ca-grid > [class*="g-col-"] > .intro-y.h-10 h2 {
-    font-size: 0.8rem !important; font-weight: 700 !important; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dd-muted); margin: 0; line-height: 1.75rem;
-}
-.dru-dash .dd-ca-grid .report-box-2 { margin-top: 0.75rem !important; }
-.dru-dash .dd-ca-grid .report-box-2::before { display: none; } /* theme's stacked-card ghost layer under each box */
-.dru-dash .dd-ca-grid .report-box-2 > .box { border-radius: var(--dd-radius); box-shadow: var(--dd-shadow); border: 0; overflow: hidden; }
-.dru-dash .dd-ca-grid .report-box-2 h2 { font-size: 0.8rem !important; font-weight: 700 !important; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dd-muted); }
 /* tabs card */
 .dru-dash .dd-tabs-card { border-radius: var(--dd-radius); box-shadow: var(--dd-shadow); border: 0; }
 .dru-dash .dd-tabs-bar { border-color: var(--dd-line) !important; padding: 0.9rem 1.25rem !important; }
@@ -250,8 +241,109 @@
 .dru-dash .dd-empty p { color: var(--dd-muted); margin: 0; font-size: 0.9rem; }
 .dru-dash .dd-empty .grid > .g-col-4 { grid-column: 1 / -1; width: 100%; max-width: 26rem; margin: 0 auto; text-align: left; }
 .dru-dash .dd-empty .grid > .g-col-4 > .box { border-radius: var(--dd-radius); }
-@media (max-width: 1199.98px) {
-    .dru-dash .dd-ca-grid > [class*="g-col-"] { grid-column: span 12 / span 12 !important; }
+
+/* ---------- Summary cards (.dd-info, component x-dru.infography): each column carries .dru-dash, so it also works on pages without a .dru-dash wrapper (Pengesahan Agihan) ---------- */
+.dru-dash.dd-info-col { padding-bottom: 0; display: flex; min-width: 0; }
+.dru-dash .dd-info-card {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; margin-top: 1.25rem;
+    background: var(--dd-card); border-radius: var(--dd-radius); box-shadow: var(--dd-shadow);
+}
+.dru-dash .dd-info-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem;
+    padding: 1rem 1.25rem; border-bottom: 1px solid var(--dd-line);
+}
+.dru-dash .dd-info-title { margin: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dd-ink); line-height: 1.4; }
+.dru-dash .dd-info-title--guide { color: var(--dd-muted); }
+.dru-dash .dd-info-vs { font-size: 0.72rem; color: var(--dd-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.dru-dash .dd-cmp-head { justify-content: flex-start; }
+.dru-dash .dd-info-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-left: auto; }
+.dru-dash .dd-info-actions .btn { display: inline-flex; align-items: center; border-radius: 999px; font-weight: 600; box-shadow: none; }
+.dru-dash .dd-icon-btn { width: 2rem; height: 2rem; padding: 0; justify-content: center; background: #eef2ff; color: #1c3faa; border: 0; }
+.dru-dash .dd-icon-btn:hover { background: #e0e7ff; color: #1c3faa; }
+.dru-dash .dd-info-select { width: auto; flex-wrap: nowrap; }
+.dru-dash .dd-info-select .input-group-text { border-radius: 999px 0 0 999px; background: #1c3faa; border-color: #1c3faa; color: #fff; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; }
+.dru-dash .dd-info-select .form-select { border-radius: 0 999px 999px 0; min-width: 11rem; font-size: 0.82rem; }
+.dru-dash .dd-info-body { flex: 1; display: flex; flex-direction: column; gap: 1.1rem; padding: 1.25rem; }
+.dru-dash .dd-info-foot { margin-top: auto; }
+.dru-dash .dd-info-hint { margin: 0; color: var(--dd-muted); font-size: 0.85rem; }
+/* status pill */
+.dru-dash .dd-status { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.dru-dash .dd-status::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: currentColor; }
+.dru-dash .dd-status--grey { background: #f1f5f9; color: #475569; }
+.dru-dash .dd-status--indigo { background: #eef2ff; color: #1c3faa; }
+.dru-dash .dd-status--green { background: #ecfdf3; color: #15803d; }
+.dru-dash .dd-status--orange { background: #fff7ed; color: #c2410c; }
+/* KPI: label, big value, sub values */
+.dru-dash .dd-stat { min-width: 0; }
+.dru-dash .dd-stat-label { display: flex; align-items: center; gap: 0.4rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; color: var(--dd-muted); text-transform: uppercase; }
+.dru-dash .dd-stat-value { margin-top: 0.3rem; font-size: 1.85rem; line-height: 1.15; font-weight: 700; color: var(--dd-ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.dru-dash .dd-stat-value.text-theme-10 { color: #1c3faa; }
+.dru-dash .dd-stat-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 0.75rem; }
+.dru-dash .dd-stat-pair > .dd-stat { padding: 0.75rem 0.85rem; border-radius: 12px; background: #f8fafc; border: 1px solid var(--dd-line); }
+.dru-dash .dd-stat-sub { margin-top: 0.25rem; font-size: 1.05rem; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dru-dash .dd-dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; flex: none; background: #94a3b8; }
+.dru-dash .dd-dot--done { background: #91c714; }
+.dru-dash .dd-dot--left { background: #1c3faa; }
+.dru-dash .dd-meter { height: 0.55rem; border-radius: 999px; background: #e0e7ff; overflow: hidden; }
+.dru-dash .dd-meter-fill { display: block; height: 100%; border-radius: inherit; background: #91c714; }
+/* Agihan vs Garis Panduan rows */
+.dru-dash .dd-cmp { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+.dru-dash .dd-cmp-cols { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--dd-line); }
+.dru-dash .dd-cmp-cols .dd-info-title--guide { text-align: right; }
+.dru-dash .dd-cmp-row {
+    --dd-c: #0f4db8;
+    display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-areas: "name name" "actual guide" "bar bar";
+    gap: 0.35rem 1rem; padding: 0.85rem 0; border-bottom: 1px dashed var(--dd-line);
+}
+.dru-dash .dd-cmp-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.dru-dash .dd-cmp-row:first-child { padding-top: 0; }
+.dru-dash .dd-cmp-cols + .dd-cmp-row { padding-top: 0.85rem; }
+.dru-dash .dd-cmp--do { --dd-c: #0f4db8; }
+.dru-dash .dd-cmp--gp { --dd-c: #119c58; }
+.dru-dash .dd-cmp--pp { --dd-c: #ff9811; }
+.dru-dash .dd-cmp-name { grid-area: name; display: flex; align-items: center; gap: 0.45rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; color: var(--dd-muted); line-height: 1.35; }
+.dru-dash .dd-cmp-name br { display: none; }
+.dru-dash .dd-cmp-name .dd-dot { background: var(--dd-c); }
+.dru-dash .dd-cmp-actual, .dru-dash .dd-cmp-guide { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; min-width: 0; }
+.dru-dash .dd-cmp-actual { grid-area: actual; }
+.dru-dash .dd-cmp-guide { grid-area: guide; justify-content: flex-end; color: var(--dd-muted); }
+.dru-dash .dd-cmp-amt { font-size: 1rem; font-weight: 700; color: var(--dd-ink); white-space: nowrap; }
+.dru-dash .dd-cmp-guide .dd-cmp-amt { font-weight: 600; color: var(--dd-muted); }
+.dru-dash .dd-pct { display: inline-flex; align-items: center; padding: 0.05rem 0.5rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600; color: #fff; }
+.dru-dash .dd-pct--guide { background: #e2e8f0; color: #475569; }
+.dru-dash .dd-gap { font-size: 0.75rem; font-weight: 600; }
+.dru-dash .dd-cmp-bar { grid-area: bar; position: relative; height: 0.5rem; border-radius: 999px; background: color-mix(in srgb, var(--dd-c) 14%, #fff); overflow: hidden; }
+.dru-dash .dd-cmp-fill { display: block; height: 100%; border-radius: inherit; background: var(--dd-c); transition: width 0.3s ease; }
+.dru-dash .dd-cmp-row.dd-over .dd-cmp-bar { box-shadow: inset 0 0 0 1px #ef4444; }
+.dru-dash .dd-cmp-row.dd-over .dd-cmp-fill { background: repeating-linear-gradient(45deg, var(--dd-c) 0 6px, color-mix(in srgb, var(--dd-c) 70%, #000) 6px 12px); }
+/* Agihan Semula: summary on the left, comparison on the right */
+.dru-dash .dd-as { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1.5rem; }
+.dru-dash .dd-as-main { display: flex; flex-direction: column; gap: 1rem; min-width: 0; padding-right: 1.5rem; border-right: 1px solid var(--dd-line); }
+.dru-dash .dd-linktile {
+    position: relative; display: flex; align-items: center; width: 100%; margin-top: 0.4rem; padding: 0.6rem 3rem 0.6rem 1rem;
+    border-radius: 999px; font-size: 1.15rem; font-weight: 700; justify-content: flex-start;
+}
+.dru-dash .dd-linktile-icon { position: absolute; right: 0.3rem; top: 50%; transform: translateY(-50%); width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.dru-dash .dd-back-btn { background: #f1f5f9; color: var(--dd-ink); border: 0; }
+.dru-dash .dd-back-btn:hover { background: #e2e8f0; }
+@media (max-width: 991.98px) {
+    .dru-dash .dd-as { grid-template-columns: minmax(0, 1fr); }
+    .dru-dash .dd-as-main { padding-right: 0; border-right: 0; padding-bottom: 1.25rem; border-bottom: 1px solid var(--dd-line); }
+}
+@media (max-width: 575.98px) {
+    .dru-dash .dd-info-head { padding: 0.85rem 1rem; }
+    .dru-dash .dd-info-body { padding: 1rem; }
+    .dru-dash .dd-stat-value { font-size: 1.5rem; }
+    .dru-dash .dd-stat-pair { grid-template-columns: minmax(0, 1fr); }
+    .dru-dash .dd-info-actions { margin-left: 0; width: 100%; }
+    .dru-dash .dd-info-select { width: 100%; }
+    .dru-dash .dd-info-select .form-select { min-width: 0; }
+    .dru-dash .dd-cmp-row { grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "actual" "bar" "guide"; }
+    .dru-dash .dd-cmp-guide { justify-content: flex-start; }
+    .dru-dash .dd-cmp-cols { grid-template-columns: minmax(0, 1fr); }
+    .dru-dash .dd-cmp-cols .dd-info-title--guide { display: none; }
+    .dru-dash .dd-cmp-guide::before { content: "Garis panduan"; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .dru-dash .dd-cmp-head .dd-info-vs, .dru-dash .dd-cmp-head .dd-info-title--guide { display: none; }
 }
 
 /* ---------- Keseluruhan (.dd-kes): grouped tables per plan, on top of the .dd-ca styles ---------- */
