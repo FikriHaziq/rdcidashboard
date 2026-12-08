@@ -1,54 +1,48 @@
-{{-- Summary tiles + BPKI split, filled by renderSummary() from the datatable response (json.summary) --}}
-<div class="intro-y grid grid-cols-12 gap-4 mt-5">
-    <div class="g-col-12 g-col-sm-6 g-col-xl-3">
-        <div class="box stat-tile p-5">
-            <div class="stat-icon stat-icon-teal"><i data-feather="dollar-sign" class="w-5 h-5"></i></div>
-            <div>
-                <div class="stat-label">{{ $total_label }}</div>
-                <div class="stat-value" id="summary_total">—</div>
-                <div class="stat-sub" id="summary_years">&nbsp;</div>
-            </div>
+{{-- Summary strip + BPKI split, filled by renderSummary() from the datatable response (json.summary). Element ids are what renderSummary() writes to. --}}
+<div class="dd-summary dd-summary-icons intro-y">
+    <div class="dd-summary-item">
+        <span class="dd-summary-icon stat-icon-teal" aria-hidden="true"><i data-feather="dollar-sign" class="w-5 h-5"></i></span>
+        <div class="dd-summary-body">
+            <span class="dd-summary-label">{{ $total_label }}</span>
+            <span class="dd-summary-value" id="summary_total">—</span>
+            <span class="dd-summary-sub" id="summary_years">&nbsp;</span>
         </div>
     </div>
-    <div class="g-col-12 g-col-sm-6 g-col-xl-3">
-        <div class="box stat-tile p-5">
-            <div class="stat-icon stat-icon-navy"><i data-feather="list" class="w-5 h-5"></i></div>
-            <div>
-                <div class="stat-label">RECORDS</div>
-                <div class="stat-value" id="summary_records">—</div>
-                <div class="stat-sub">{{ $records_sub }}</div>
-            </div>
+    <div class="dd-summary-item">
+        <span class="dd-summary-icon stat-icon-navy" aria-hidden="true"><i data-feather="list" class="w-5 h-5"></i></span>
+        <div class="dd-summary-body">
+            <span class="dd-summary-label">RECORDS</span>
+            <span class="dd-summary-value" id="summary_records">—</span>
+            <span class="dd-summary-sub">{{ $records_sub }}</span>
         </div>
     </div>
-    <div class="g-col-12 g-col-sm-6 g-col-xl-3">
-        <div class="box stat-tile p-5">
-            <div class="stat-icon stat-icon-purple"><i data-feather="home" class="w-5 h-5"></i></div>
-            <div>
-                <div class="stat-label">PTJ</div>
-                <div class="stat-value" id="summary_ptj">—</div>
-                <div class="stat-sub">{{ $ptj_sub }}</div>
-            </div>
+    <div class="dd-summary-item">
+        <span class="dd-summary-icon stat-icon-purple" aria-hidden="true"><i data-feather="home" class="w-5 h-5"></i></span>
+        <div class="dd-summary-body">
+            <span class="dd-summary-label">PTJ</span>
+            <span class="dd-summary-value" id="summary_ptj">—</span>
+            <span class="dd-summary-sub">{{ $ptj_sub }}</span>
         </div>
     </div>
-    <div class="g-col-12 g-col-sm-6 g-col-xl-3">
-        <div class="box stat-tile p-5">
-            <div class="stat-icon stat-icon-orange"><i data-feather="layers" class="w-5 h-5"></i></div>
-            <div>
-                <div class="stat-label">{{ $programmes_label ?? 'JENIS AGIHAN' }}</div>
-                <div class="stat-value" id="summary_programmes">—</div>
-                <div class="stat-sub">{{ $programmes_sub ?? 'distinct programmes' }}</div>
-            </div>
+    <div class="dd-summary-item">
+        <span class="dd-summary-icon stat-icon-orange" aria-hidden="true"><i data-feather="layers" class="w-5 h-5"></i></span>
+        <div class="dd-summary-body">
+            <span class="dd-summary-label">{{ $programmes_label ?? 'JENIS AGIHAN' }}</span>
+            <span class="dd-summary-value" id="summary_programmes">—</span>
+            <span class="dd-summary-sub">{{ $programmes_sub ?? 'distinct programmes' }}</span>
         </div>
     </div>
 </div>
 
-<div class="intro-y box p-5 mt-4">
-    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
-        <div class="stat-label mb-0">{{ $split_title }}</div>
-        <div class="ms-auto d-flex flex-wrap gap-3" id="bpki_legend"></div>
+<section class="dd-card dd-split-card intro-y" aria-label="{{ $split_title }}">
+    <header class="dd-card-head dd-split-head">
+        <h3 class="dd-card-title">{{ $split_title }}</h3>
+        <div class="dd-split-legend" id="bpki_legend"></div>
+    </header>
+    <div class="dd-card-body">
+        <div class="bpki-split" id="bpki_split"></div>
     </div>
-    <div class="bpki-split" id="bpki_split"></div>
-</div>
+</section>
 
 @push('custom-js')
 <script>
