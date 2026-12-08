@@ -1,7 +1,7 @@
 @component("layouts.app")
 @slot("module") Agihan Program @endslot
 @push('custom-css')
-<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=4" rel="stylesheet" />
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=7" rel="stylesheet" />
 @endpush
 @slot("content")
 <div class="dru-dash">

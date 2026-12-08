@@ -8,7 +8,7 @@
 </div>
 <h3 class="dd-section">Breakdown</h3>
 <div class="grid grid-cols-12 gap-4 intro-y">
-    <div class="g-col-12 g-col-xl-6 d-flex">
+    <div class="g-col-12 d-flex">
         <x-dru.dash-card title="Senarai peruntukan" subtitle="Allocation per programme">
             <div class="dd-table-wrap">
                 <table class="table table-bordered table-hover" id="file-table">
@@ -39,8 +39,8 @@
             </div>
         </x-dru.dash-card>
     </div>
-    <div class="g-col-12 g-col-xl-6 d-flex">
-        <x-dru.dash-card class="dd-card-top" title="Pecahan perbelanjaan" subtitle="Share of spending, by item">
+    <div class="g-col-12 d-flex">
+        <x-dru.dash-card class="dd-card-top dd-card-pie" title="Pecahan perbelanjaan" subtitle="Share of spending, by item">
             <div id="pie1"></div>
         </x-dru.dash-card>
     </div>
@@ -139,17 +139,30 @@
           series: chart_data.bar1_expenses,
           chart: {
           type: 'pie',
-          width: '100%'
+          width: '100%',
+          height: 600
         },
         labels: chart_data.bar1_title,
+        // Legend below the pie with its own scrollable area, so it never covers the slices
+        legend: {
+          position: 'bottom',
+          horizontalAlign: 'left',
+          fontSize: '12px',
+          height: 130,
+          itemMargin: { horizontal: 10, vertical: 3 }
+        },
+        dataLabels: {
+          style: { fontSize: '11px', fontWeight: 600 },
+          dropShadow: { enabled: false }
+        },
         responsive: [{
-          breakpoint: 480,
+          breakpoint: 600,
           options: {
             chart: {
-              width: 200
+              height: 460
             },
             legend: {
-              position: 'bottom'
+              height: 170
             }
           }
         }],
