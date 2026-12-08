@@ -1,0 +1,117 @@
+/*
+ * Dana RU dashboard (BPKI + MRUN) — page-scoped styles. Everything sits under .dru-dash,
+ * so the shared dashboard.css (also used by the Carian pages) is untouched.
+ */
+.dru-dash {
+    --dd-ink: #1e293b;
+    --dd-muted: #64748b;
+    --dd-line: #e2e8f0;
+    --dd-card: #ffffff;
+    --dd-radius: 14px;
+    --dd-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
+    color: var(--dd-ink);
+    padding-bottom: 2rem;
+    min-width: 0;
+}
+
+/* ---------- header + filter ---------- */
+.dru-dash .dd-header {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.25rem;
+    margin-top: 1.5rem; padding: 1.5rem 1.75rem; border-radius: var(--dd-radius);
+    background: linear-gradient(135deg, #1c3faa 0%, #2c55c9 55%, #1597a5 100%); color: #fff;
+    box-shadow: var(--dd-shadow);
+}
+.dru-dash .dd-header-text { min-width: 0; flex: 1 1 22rem; }
+.dru-dash .dd-eyebrow { display: block; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.8; font-weight: 600; }
+.dru-dash .dd-title { font-size: 1.6rem; line-height: 1.2; font-weight: 700; margin: 0.35rem 0 0.4rem; color: #fff; }
+.dru-dash .dd-subtitle { margin: 0; opacity: 0.85; max-width: 60ch; font-size: 0.92rem; }
+.dru-dash .dd-filter { display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; flex: 0 1 auto; }
+.dru-dash .dd-filter-fields {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.6rem;
+    background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22);
+    padding: 0.65rem 0.75rem; border-radius: 12px;
+}
+.dru-dash .dd-field { display: flex; flex-direction: column; gap: 0.2rem; margin: 0; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+.dru-dash .dd-field .form-select { min-width: 6.5rem; background-color: #fff; color: var(--dd-ink); border: 0; font-weight: 500; }
+.dru-dash .dd-filter-actions { display: flex; gap: 0.4rem; }
+.dru-dash .dd-filter .btn-primary { background: #fff; color: #1c3faa; border-color: #fff; font-weight: 600; }
+.dru-dash .dd-filter .btn-primary:hover { background: #eef2ff; }
+.dru-dash .dd-filter .btn-outline-secondary { color: #fff; border-color: rgba(255, 255, 255, 0.55); background: transparent; }
+.dru-dash .dd-filter .btn-outline-secondary:hover { background: rgba(255, 255, 255, 0.12); }
+.dru-dash .dd-range { font-size: 0.8rem; opacity: 0.9; }
+
+/* ---------- summary strip ---------- */
+.dru-dash .dd-summary {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0;
+    margin-top: 1rem; background: var(--dd-card); border-radius: var(--dd-radius); box-shadow: var(--dd-shadow);
+}
+.dru-dash .dd-summary-item { display: flex; flex-direction: column; gap: 0.15rem; padding: 1.1rem 1.4rem; min-width: 0; }
+.dru-dash .dd-summary-item + .dd-summary-item { border-left: 1px solid var(--dd-line); }
+.dru-dash .dd-summary-label { font-size: 0.75rem; color: var(--dd-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+.dru-dash .dd-summary-value { font-size: 1.5rem; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.dru-dash .dd-summary-sub { font-size: 0.78rem; color: var(--dd-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- section titles ---------- */
+.dru-dash .dd-section {
+    margin: 2rem 0 0.85rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dd-muted);
+    display: flex; align-items: center; gap: 0.75rem;
+}
+.dru-dash .dd-section::after { content: ""; flex: 1; height: 1px; background: var(--dd-line); }
+
+/* ---------- KPI cards ---------- */
+.dru-dash .dd-kpi {
+    position: relative; width: 100%; display: flex; flex-direction: column; gap: 0.55rem;
+    background: var(--dd-card); border-radius: var(--dd-radius); box-shadow: var(--dd-shadow);
+    padding: 1.15rem 1.25rem 1.1rem; border-top: 4px solid var(--dd-accent); overflow: hidden;
+}
+.dru-dash .dd-kpi-head { display: flex; align-items: center; gap: 0.6rem; min-width: 0; min-height: 2.7em; } /* room for 2-line names, so the figures line up across cards */
+.dru-dash .dd-kpi-code {
+    flex: none; font-size: 0.78rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px;
+    background: var(--dd-accent-soft); color: var(--dd-accent);
+}
+.dru-dash .dd-kpi-name { font-size: 0.85rem; font-weight: 600; color: var(--dd-ink); line-height: 1.3; }
+.dru-dash .dd-kpi-main { display: flex; flex-direction: column; margin-top: 0.25rem; }
+.dru-dash .dd-kpi-label { font-size: 0.72rem; color: var(--dd-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+.dru-dash .dd-kpi-value { font-size: 1.85rem; font-weight: 700; line-height: 1.15; color: var(--dd-accent); font-variant-numeric: tabular-nums; }
+.dru-dash .dd-kpi-share { height: 6px; border-radius: 999px; background: var(--dd-accent-soft); overflow: hidden; }
+.dru-dash .dd-kpi-share > span { display: block; height: 100%; border-radius: inherit; background: var(--dd-accent); }
+.dru-dash .dd-kpi-share-text { font-size: 0.78rem; color: var(--dd-muted); }
+.dru-dash .dd-kpi-stats {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin: 0.35rem 0 0;
+    padding-top: 0.75rem; border-top: 1px dashed var(--dd-line);
+}
+.dru-dash .dd-kpi-stats dt { font-size: 0.68rem; color: var(--dd-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.25; }
+.dru-dash .dd-kpi-stats dd { margin: 0.15rem 0 0; font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------- chart cards ---------- */
+.dru-dash .dd-card {
+    width: 100%; display: flex; flex-direction: column; min-width: 0;
+    background: var(--dd-card); border-radius: var(--dd-radius); box-shadow: var(--dd-shadow);
+}
+.dru-dash .dd-card-head { display: flex; align-items: flex-start; gap: 0.6rem; padding: 1rem 1.25rem 0.25rem; }
+.dru-dash .dd-card-title { margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--dd-ink); line-height: 1.35; }
+.dru-dash .dd-card-sub { margin: 0.15rem 0 0; font-size: 0.78rem; color: var(--dd-muted); }
+.dru-dash .dd-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; margin-top: 0.4rem; }
+.dru-dash .dd-card-body { flex: 1; min-width: 0; padding: 0 0.75rem 0.75rem; display: flex; flex-direction: column; justify-content: flex-end; }
+.dru-dash .dd-card-body > div { min-width: 0; }
+.dru-dash .apexcharts-legend-text { color: var(--dd-muted) !important; }
+.dru-dash .apexcharts-tooltip { border-radius: 10px !important; box-shadow: var(--dd-shadow) !important; border: 1px solid var(--dd-line) !important; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 991.98px) {
+    .dru-dash .dd-filter { align-items: stretch; width: 100%; }
+    .dru-dash .dd-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dru-dash .dd-summary-item:nth-child(3) { border-left: 0; }
+    .dru-dash .dd-summary-item:nth-child(n + 3) { border-top: 1px solid var(--dd-line); }
+}
+@media (max-width: 575.98px) {
+    .dru-dash .dd-header { padding: 1.15rem; }
+    .dru-dash .dd-title { font-size: 1.3rem; }
+    .dru-dash .dd-filter-fields { width: 100%; }
+    .dru-dash .dd-field { flex: 1 1 40%; }
+    .dru-dash .dd-field .form-select { min-width: 0; width: 100%; }
+    .dru-dash .dd-filter-actions { width: 100%; }
+    .dru-dash .dd-filter-actions .btn { flex: 1; }
+    .dru-dash .dd-summary-value { font-size: 1.2rem; }
+    .dru-dash .dd-kpi-value { font-size: 1.55rem; }
+}
