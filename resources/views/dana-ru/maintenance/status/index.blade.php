@@ -2,6 +2,7 @@
 @slot("module") Dana RU @endslot
 @slot("submodule") Status @endslot
 @push('custom-css')
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=23" rel="stylesheet" />
 <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" rel="stylesheet">
 
 @endpush

@@ -1,11 +1,19 @@
+{{-- "Sila pilih" picker for the Asas Agihan / KPI tables. Styled from dru-dashboard.css ("Sila pilih picker", .dd-kpi-picker + .modal:has(.dd-kpi-picker));
+     the theme moves open modals to <body>, so the scope wrapper lives inside the modal body. JS hooks unchanged: #kpi_input, .kpi-search-btn, .search-label, .search-content, #kpi_{id}. --}}
 <x-modal modal-id="kpiModal" title="" :footer-flag="false" :custom-footer="true">
-    <div class="input-group">
-        <input id="kpi_input" value="" class="form-control" oninput="searchButtonControl($(this))" placeholder="Carian...">
-        <div class="input-group-lg"><button type="button" class="kpi-search-btn btn btn-primary btn-sm btn-left-radius-0 w-full h-full" onclick="searchKpi()" disabled><i data-feather="search" class="w-5 h-5"></i></button></div>
+    <div class="dru-dash dd-kpi-picker">
+    <p class="dd-kp-intro">Taip kata kunci dan tekan butang cari. Pilihan anda terus diisi ke dalam baris.</p>
+    <div class="input-group dd-kp-search">
+        <input id="kpi_input" value="" class="form-control" oninput="searchButtonControl($(this))" placeholder="Carian..." aria-label="Carian item">
+        <div class="input-group-lg"><button type="button" class="kpi-search-btn btn btn-primary btn-sm btn-left-radius-0 w-full h-full" onclick="searchKpi()" disabled aria-label="Cari"><i data-feather="search" class="w-5 h-5"></i></button></div>
     </div>
-    <div class="mt-2 p-5 border border-gray-300 rounded-2">
+    <div class="dd-kp-results">
         <p class="search-label text-gray-500">Tiada data</p>
-        <div class="search-content d-flex flex-wrap"></div>
+        <div class="search-content d-flex flex-wrap" role="list"></div>
+    </div>
+    <div class="dd-kp-foot">
+        <button type="button" class="btn dd-kp-cancel" data-bs-dismiss="modal">Batal</button>
+    </div>
     </div>
     <x-slot name="footer">
         <div class="input-group w-full">
@@ -49,7 +57,10 @@
                     $('.search-label').html('');
                     res.templates.forEach(template => {
                         let btn_color = template.active == 'Y' ? 'btn-outline-primary' : 'btn-outline-warning';
-                        $('.search-content').append('<button class="btn '+btn_color+' btn-sm me-2 mb-2" id="kpi_'+template.id+'" onclick="setKpi('+template.id+', \''+template.title+'\', \''+template.active+'\')">'+template.title+'</button>');
+                        // row markup only (dd-kp-*); id and onclick are what setKpi relies on
+                        let selected_cls = (data.item_id && data.item_id == template.id) ? ' is-selected' : '';
+                        let badge = template.active == 'Y' ? '' : '<span class="dd-kp-badge">Tidak aktif</span>';
+                        $('.search-content').append('<button class="btn '+btn_color+' btn-sm me-2 mb-2 dd-kp-row'+selected_cls+'" role="listitem" id="kpi_'+template.id+'" onclick="setKpi('+template.id+', \''+template.title+'\', \''+template.active+'\')"><span class="dd-kp-label">'+template.title+'</span>'+badge+'<span class="dd-kp-mark" aria-hidden="true"></span></button>');
                     });
                 }
             },
@@ -114,6 +125,7 @@
         let btn_color = 'btn-warning-soft';
         if (item.active == 'Y') btn_color = 'btn-primary';
         $('.search-label').html('');
-        $('.search-content').append('<button class="btn '+ btn_color +' btn-sm me-2 mb-2" id="kpi_'+item.item_id+'">'+item.item_name+'</button>');
+        let badge = item.active == 'Y' ? '' : '<span class="dd-kp-badge">Tidak aktif</span>';
+        $('.search-content').append('<button class="btn '+ btn_color +' btn-sm me-2 mb-2 dd-kp-row is-selected" role="listitem" id="kpi_'+item.item_id+'"><span class="dd-kp-label">'+item.item_name+'</span>'+badge+'<span class="dd-kp-mark" aria-hidden="true"></span></button>');
     }
 </script>

@@ -1,5 +1,5 @@
 /*
- * Dana RU pages (BPKI, MRUN, Agihan Program, Carian landing + search pages, Cadangan Agihan + Keseluruhan, summary cards, plan modals, Borang Cadangan Agihan) — page-scoped styles. Everything sits under .dru-dash,
+ * Dana RU pages (BPKI, MRUN, Agihan Program, Carian landing + search pages, Cadangan Agihan + Keseluruhan, summary cards, plan modals, Borang Cadangan Agihan, Sila pilih picker) — page-scoped styles. Everything sits under .dru-dash,
  * so the shared dashboard.css (also used by the Carian pages) is untouched.
  */
 .dru-dash {
@@ -458,13 +458,6 @@
 .dru-dash .dd-actionbar-btns { display: flex; gap: 0.5rem; margin-left: auto; }
 .dru-dash .dd-actionbar .btn { border-radius: 999px; padding: 0.55rem 1.4rem; font-weight: 600; margin: 0 !important; }
 .dru-dash .dd-actionbar .btn-primary { background: #1c3faa; border-color: #1c3faa; }
-/* KPI picker (x-dru.set-kpi #kpiModal, moved to <body> when open): only on this page */
-body:has(.dd-borang) #kpiModal .modal-content { border: 0; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25); }
-body:has(.dd-borang) #kpiModal .modal-header { border-bottom: 1px solid #e2e8f0; padding: 1rem 1.25rem; }
-body:has(.dd-borang) #kpiModal .modal-title { font-weight: 700; font-size: 1rem; }
-body:has(.dd-borang) #kpiModal .form-control { min-height: 2.5rem; border-color: #dbe2ea; border-radius: 10px 0 0 10px; }
-body:has(.dd-borang) #kpiModal .kpi-search-btn { border-radius: 0 10px 10px 0; background: #1c3faa; border-color: #1c3faa; }
-body:has(.dd-borang) #kpiModal .search-content .btn { border-radius: 999px; }
 @media (max-width: 767.98px) {
     .dru-dash .dd-fgrid, .dru-dash .dd-fcard-body.dd-fgrid { grid-template-columns: minmax(0, 1fr); }
     .dru-dash .dd-fcard-head, .dru-dash .dd-fcard-body { padding-left: 1rem; padding-right: 1rem; }
@@ -476,6 +469,55 @@ body:has(.dd-borang) #kpiModal .search-content .btn { border-radius: 999px; }
     .dru-dash .dd-actionbar-hint { display: none; }
     .dru-dash .dd-actionbar-btns { width: 100%; }
     .dru-dash .dd-actionbar-btns > * { flex: 1; text-align: center; justify-content: center; }
+}
+
+/* ---------- Sila pilih picker (x-dru.set-kpi #kpiModal): .dd-kpi-picker wrapper inside the modal body, dialog chrome via :has; works on every page that loads this file ---------- */
+.dru-dash.dd-kpi-picker { padding: 0; }
+.modal:has(.dd-kpi-picker) .modal-dialog { max-width: 34rem; }
+.modal:has(.dd-kpi-picker) .modal-content { border: 0; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25); }
+.modal:has(.dd-kpi-picker) .modal-header { padding: 1.1rem 1.4rem 0.2rem; border-bottom: 0; align-items: flex-start; }
+.modal:has(.dd-kpi-picker) .modal-title { font-size: 1.1rem; font-weight: 700; color: #1e293b; letter-spacing: 0.02em; }
+.modal:has(.dd-kpi-picker) .modal-title:empty::before { content: "Sila pilih"; }
+.modal:has(.dd-kpi-picker) .btn-close { width: 2rem; height: 2rem; padding: 0; border-radius: 50%; background-color: #f1f5f9; background-size: 0.7rem; opacity: 0.8; }
+.modal:has(.dd-kpi-picker) .btn-close:hover { opacity: 1; background-color: #e2e8f0; }
+.modal:has(.dd-kpi-picker) .modal-body { padding: 0 1.4rem 1.25rem; }
+.dru-dash .dd-kp-intro { margin: 0 0 0.9rem; font-size: 0.85rem; color: var(--dd-muted); }
+.dru-dash .dd-kp-search { flex-wrap: nowrap; }
+.dru-dash .dd-kp-search .form-control { min-height: 2.75rem; border-color: #dbe2ea; border-radius: 999px 0 0 999px; padding-left: 1.1rem; font-size: 0.92rem; box-shadow: none; }
+.dru-dash .dd-kp-search .form-control:focus { border-color: #1c3faa; box-shadow: 0 0 0 3px rgba(28, 63, 170, 0.15); position: relative; z-index: 2; }
+.dru-dash .dd-kp-search .input-group-lg { display: flex; }
+.dru-dash .dd-kp-search .kpi-search-btn { width: 3.25rem !important; border-radius: 0 999px 999px 0; background: #1c3faa; border-color: #1c3faa; display: grid; place-items: center; }
+.dru-dash .dd-kp-search .kpi-search-btn:disabled { background: #94a3b8; border-color: #94a3b8; opacity: 1; }
+.dru-dash .dd-kp-results { margin-top: 0.9rem; border: 1px solid var(--dd-line); border-radius: 14px; background: #f8fafc; padding: 0.4rem; }
+.dru-dash .dd-kp-results .search-label { margin: 0; padding: 1.6rem 1rem; text-align: center; font-size: 0.875rem; color: var(--dd-muted) !important; display: flex; flex-direction: column; align-items: center; gap: 0.45rem; }
+.dru-dash .dd-kp-results .search-label::before { content: ""; width: 2.25rem; height: 2.25rem; border-radius: 12px; background: #e2e8f0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") center / 1.1rem no-repeat; }
+.dru-dash .dd-kp-results .search-label:empty { display: none; }
+.dru-dash .dd-kp-results .search-content { flex-direction: column; flex-wrap: nowrap !important; gap: 0.35rem; max-height: min(50vh, 22rem); overflow-y: auto; }
+.dru-dash .dd-kp-results .search-content:empty { display: none !important; }
+.dru-dash .dd-kp-row {
+    display: flex; align-items: center; gap: 0.6rem; width: 100%; margin: 0 !important; padding: 0.7rem 0.9rem; text-align: left; white-space: normal;
+    background: #fff; border: 1px solid var(--dd-line); border-radius: 12px; color: var(--dd-ink); font-size: 0.875rem; font-weight: 500; box-shadow: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.dru-dash .dd-kp-row:hover, .dru-dash .dd-kp-row:focus-visible { border-color: #c7d2fe; background: #f8faff; color: var(--dd-ink); box-shadow: 0 4px 14px rgba(28, 63, 170, 0.08); }
+.dru-dash .dd-kp-row:focus-visible { outline: 2px solid #1c3faa; outline-offset: 1px; }
+.dru-dash .dd-kp-row.btn-outline-warning, .dru-dash .dd-kp-row.btn-warning-soft { border-color: #fde68a; }
+.dru-dash .dd-kp-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dru-dash .dd-kp-badge { flex: none; padding: 0.1rem 0.55rem; border-radius: 999px; background: #fef3c7; color: #b45309; font-size: 0.7rem; font-weight: 600; }
+.dru-dash .dd-kp-mark { flex: none; width: 1.3rem; height: 1.3rem; border-radius: 50%; border: 2px solid #cbd5e1; background: #fff; }
+.dru-dash .dd-kp-row:hover .dd-kp-mark { border-color: #1c3faa; }
+.dru-dash .dd-kp-row.is-selected { border-color: #1c3faa; background: #eef2ff; color: #1c3faa; font-weight: 600; box-shadow: inset 3px 0 0 #1c3faa; }
+.dru-dash .dd-kp-row.is-selected .dd-kp-mark {
+    border-color: #1c3faa; background: #1c3faa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center / 0.8rem no-repeat;
+}
+.dru-dash .dd-kp-foot { display: flex; justify-content: flex-end; margin-top: 1rem; }
+.dru-dash .dd-kp-cancel { border-radius: 999px; padding: 0.5rem 1.4rem; font-weight: 600; background: #f1f5f9; color: var(--dd-ink); border: 0; }
+.dru-dash .dd-kp-cancel:hover { background: #e2e8f0; }
+@media (max-width: 575.98px) {
+    .modal:has(.dd-kpi-picker) .modal-dialog { margin: 0; max-width: none; min-height: 100%; display: flex; align-items: flex-end; }
+    .modal:has(.dd-kpi-picker) .modal-content { border-radius: 20px 20px 0 0; width: 100%; }
+    .dru-dash .dd-kp-results .search-content { max-height: 50vh; }
+    .dru-dash .dd-kp-cancel { width: 100%; }
 }
 
 /* ---------- Keseluruhan (.dd-kes): grouped tables per plan, on top of the .dd-ca styles ---------- */
