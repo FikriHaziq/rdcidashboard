@@ -128,7 +128,7 @@
 /* ---------- chart and table cards inside the category views ---------- */
 .dru-dash .dd-card-chart .dd-card-body { padding-top: 0.75rem; }
 .dru-dash .dd-card-top .dd-card-body { justify-content: flex-start; } /* e.g. the pie: keep it under its header */
-.dru-dash .dd-card-pie #pie1 { width: 100%; max-width: 820px; margin: 0 auto; } /* full-width card, pie kept to a readable size */
+.dru-dash .dd-card-pie #pie1 { width: 100%; max-width: 820px; margin: 0 auto; } /* fills its card (half width beside the table on desktop), capped when stacked full width */
 .dru-dash .dd-card-pie .apexcharts-legend { justify-content: flex-start !important; padding: 0.5rem 0.5rem 0 !important; border-top: 1px solid var(--dd-line); }
 .dru-dash .dd-table-wrap { overflow: auto; max-height: 34rem; border-radius: 10px; }
 .dru-dash .dd-table-wrap .table { margin-bottom: 0; }
