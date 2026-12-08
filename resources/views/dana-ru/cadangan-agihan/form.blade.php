@@ -205,7 +205,7 @@
                                     @if($view_mode)
                                     No record.
                                     @else
-                                    <button class="btn btn-outline-primary btn-sm me-1 mb-2" onclick="manageKpiItem('main_dist', 'add')"><i data-feather="plus" class="w-6 h-6 me-1"></i> Tambah</button>
+                                    <button type="button" class="btn btn-outline-primary btn-sm me-1 mb-2" onclick="manageKpiItem('main_dist', 'add')"><i data-feather="plus" class="w-6 h-6 me-1"></i> Tambah</button>
                                     @endif
                                 </td>
                             </tr>
@@ -235,7 +235,7 @@
                                     @if($view_mode)
                                     No record.
                                     @else
-                                    <button class="btn btn-outline-primary btn-sm me-1 mb-2" onclick="manageKpiItem('kpi', 'add')"><i data-feather="plus" class="w-6 h-6 me-1"></i> Tambah</button>
+                                    <button type="button" class="btn btn-outline-primary btn-sm me-1 mb-2" onclick="manageKpiItem('kpi', 'add')"><i data-feather="plus" class="w-6 h-6 me-1"></i> Tambah</button>
                                     @endif
                                 </td>
                             </tr>
@@ -671,7 +671,7 @@
                 $("#"+table+" tbody tr").remove(); 
                 footerContent = '<tr class="'+table+'-footer-add-button text-center">'+
                                 '<td colspan="6">'+
-                                    '<button class="btn btn-outline-primary btn-sm me-1 mb-2" onclick="manageKpiItem(\''+table+'\', \'add\')">'+big_add_icon+' Tambah</button>'+
+                                    '<button type="button" class="btn btn-outline-primary btn-sm me-1 mb-2" onclick="manageKpiItem(\''+table+'\', \'add\')">'+big_add_icon+' Tambah</button>'+
                                 '</td></tr>';
                 $('#'+table+' >tfoot').append(footerContent);
             }
