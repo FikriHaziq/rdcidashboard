@@ -1,5 +1,5 @@
 /*
- * Dana RU pages (BPKI, MRUN, Agihan Program, Carian landing + search pages, Cadangan Agihan + Keseluruhan, summary cards, plan modals) — page-scoped styles. Everything sits under .dru-dash,
+ * Dana RU pages (BPKI, MRUN, Agihan Program, Carian landing + search pages, Cadangan Agihan + Keseluruhan, summary cards, plan modals, Borang Cadangan Agihan) — page-scoped styles. Everything sits under .dru-dash,
  * so the shared dashboard.css (also used by the Carian pages) is untouched.
  */
 .dru-dash {
@@ -382,6 +382,100 @@
     .modal:has(.dd-plan-modal) .modal-dialog { margin: 0; max-width: none; min-height: 100%; display: flex; align-items: flex-end; }
     .modal:has(.dd-plan-modal) .modal-content { border-radius: 20px 20px 0 0; width: 100%; }
     .dru-dash .dd-pm-list { max-height: 60vh; }
+}
+
+/* ---------- Borang Cadangan Agihan (.dd-borang, cadangan-agihan/form): section cards, labels above fields, sticky action bar ---------- */
+.dru-dash.dd-borang { padding-bottom: 1rem; }
+.dru-dash .dd-back-link { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.9rem; padding: 0.35rem 0.85rem; border-radius: 999px; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.3); color: #fff; font-size: 0.82rem; font-weight: 600; text-decoration: none; }
+.dru-dash .dd-back-link:hover { background: rgba(255, 255, 255, 0.26); color: #fff; }
+.dru-dash .dd-req { color: #dc2626; font-weight: 700; }
+.dru-dash .dd-req-legend { margin: 0.9rem 0 0; font-size: 0.78rem; color: var(--dd-muted); text-align: right; }
+.dru-dash.dd-borang--view .dd-req, .dru-dash.dd-borang--view .dd-req-legend { display: none; }
+/* view mode: read-only summary; the officer add/remove buttons have no view-mode condition in the markup, so hide them here */
+.dru-dash.dd-borang--view .dd-help, .dru-dash.dd-borang--view .dd-add-btn, .dru-dash.dd-borang--view .del_mem_btn { display: none !important; }
+.dru-dash.dd-borang--view .dd-members .member_entry input { pointer-events: none; background: #f8fafc; }
+.dru-dash .dd-fcard { margin-top: 1rem; background: var(--dd-card); border-radius: var(--dd-radius); box-shadow: var(--dd-shadow); }
+.dru-dash .dd-fcard-head { display: flex; align-items: flex-start; gap: 0.85rem; padding: 1.1rem 1.4rem; border-bottom: 1px solid var(--dd-line); }
+.dru-dash .dd-fcard-num { flex: none; width: 2rem; height: 2rem; border-radius: 10px; display: grid; place-items: center; background: #eef2ff; color: #1c3faa; font-weight: 700; font-size: 0.9rem; }
+.dru-dash .dd-fcard-title { margin: 0; font-size: 1rem; font-weight: 700; color: var(--dd-ink); }
+.dru-dash .dd-fcard-sub { margin: 0.15rem 0 0; font-size: 0.82rem; color: var(--dd-muted); }
+.dru-dash .dd-fcard-body { padding: 1.25rem 1.4rem 1.4rem; display: flex; flex-direction: column; gap: 1.25rem; }
+.dru-dash .dd-fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.25rem; }
+.dru-dash .dd-fcard-body.dd-fgrid { display: grid; }
+.dru-dash .dd-fgrid--tight { gap: 0.6rem 0.75rem; }
+.dru-dash .dd-fld { min-width: 0; }
+.dru-dash .dd-fld--full { grid-column: 1 / -1; }
+.dru-dash .dd-label { display: block; margin-bottom: 0.4rem; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; color: #334155; }
+.dru-dash .dd-help { margin: 0.4rem 0 0; font-size: 0.78rem; color: var(--dd-muted); }
+.dru-dash .dd-fld > .dd-help:first-of-type + .dd-members, .dru-dash .dd-label + .dd-help { margin: -0.15rem 0 0.6rem; }
+/* inputs: one height, soft borders, clear focus */
+.dru-dash.dd-borang .form-control, .dru-dash.dd-borang .form-select { min-height: 2.6rem; border-color: #dbe2ea; border-radius: 10px; font-size: 0.9rem; box-shadow: none; }
+.dru-dash.dd-borang textarea.form-control { min-height: 7rem; resize: vertical; }
+.dru-dash.dd-borang .dd-fld > textarea.form-control { height: 8.5rem; } /* rows="10" was very tall; still resizable */
+.dru-dash.dd-borang .form-control:focus, .dru-dash.dd-borang .form-select:focus { border-color: #1c3faa; box-shadow: 0 0 0 3px rgba(28, 63, 170, 0.15); }
+.dru-dash.dd-borang .form-control:disabled, .dru-dash.dd-borang .form-select:disabled, .dru-dash.dd-borang .form-control[readonly] { background-color: #f8fafc; color: #334155; opacity: 1; }
+.dru-dash.dd-borang .input-group > .input-group-text { min-width: 3.4rem; justify-content: center; border-color: #dbe2ea; background: #f1f5f9; color: #475569; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; border-radius: 10px; }
+.dru-dash.dd-borang .input-group > :not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.dru-dash.dd-borang .input-group > :not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.dru-dash.dd-borang .input-group > .form-control { min-width: 0; }
+.dru-dash.dd-borang .border-theme-6 { border-color: #dc2626 !important; }
+.dru-dash.dd-borang .text-theme-6.mt-2 { margin-top: 0.35rem !important; font-size: 0.8rem; font-weight: 500; color: #dc2626 !important; }
+.dru-dash.dd-borang .text-theme-6.mt-2::before { content: "! "; font-weight: 700; }
+/* Tom Select (Jenis Agihan) matches the inputs */
+.dru-dash.dd-borang .ts-wrapper .ts-control { min-height: 2.6rem; border-color: #dbe2ea; border-radius: 10px; font-size: 0.9rem; display: flex; align-items: center; flex-wrap: wrap; }
+.dru-dash.dd-borang .ts-wrapper.focus .ts-control { border-color: #1c3faa; box-shadow: 0 0 0 3px rgba(28, 63, 170, 0.15); }
+.dru-dash.dd-borang .ts-wrapper.disabled .ts-control { background-color: #f8fafc; opacity: 1; }
+.dru-dash.dd-borang .ts-dropdown { border-color: #dbe2ea; border-radius: 10px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12); overflow: hidden; margin-top: 0.3rem; }
+.dru-dash.dd-borang .ts-dropdown .active { background: #eef2ff; color: #1c3faa; }
+/* officers (cloned .member_entry rows) */
+.dru-dash .dd-members { padding: 0.9rem; border: 1px dashed #cbd5e1; border-radius: 14px; background: #f8fafc; }
+.dru-dash .dd-members .member_entry { margin-bottom: 0.75rem !important; padding: 0.9rem !important; border: 1px solid var(--dd-line); border-radius: 12px !important; gap: 0.75rem !important; align-items: center; }
+.dru-dash .dd-members .member_entry .btn-outline-danger { width: 2.4rem; height: 2.4rem; padding: 0; display: grid; place-items: center; border-radius: 10px; border-color: #fecaca; }
+.dru-dash .dd-members .member_entry .btn-outline-danger:hover { background: #fef2f2; }
+.dru-dash .dd-add-btn { display: inline-flex; align-items: center; justify-content: center; border: 1px dashed #1c3faa; color: #1c3faa; background: #fff; border-radius: 10px; font-weight: 600; padding: 0.55rem 1rem; }
+.dru-dash .dd-add-btn:hover { background: #eef2ff; color: #1c3faa; }
+/* Asas Agihan / KPI tables (rows built by manageKpiItem) */
+.dru-dash .dd-table-wrap { border: 1px solid var(--dd-line); border-radius: 12px; }
+.dru-dash .dd-table-wrap > .table { margin: 0; }
+.dru-dash .dd-table-wrap .table thead th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.dru-dash .dd-table-wrap .table td { vertical-align: middle; }
+.dru-dash .dd-table-wrap .table td .form-control { min-width: 7rem; }
+.dru-dash .dd-table-wrap .table td textarea.form-control { min-height: 2.6rem; min-width: 12rem; }
+.dru-dash .dd-table-wrap .table td:last-child a { cursor: pointer; padding: 0.15rem; border-radius: 8px; background: transparent !important; }
+.dru-dash .dd-table-wrap .table td:last-child a:hover { background: #f1f5f9 !important; }
+.dru-dash .dd-table-wrap .table tr.grand-total td { background: #eef2ff !important; color: #1c3faa; font-weight: 700; }
+.dru-dash .dd-table-wrap tfoot td { padding: 1rem; }
+.dru-dash .dd-table-wrap tfoot .btn-outline-primary { border-style: dashed; border-radius: 999px; display: inline-flex; align-items: center; margin: 0 !important; }
+.dru-dash .dd-total { padding: 0.9rem 1rem; border-radius: 12px; background: #f8fafc; border: 1px solid var(--dd-line); }
+.dru-dash .dd-total .form-control { font-weight: 700; font-size: 1rem; }
+.dru-dash .dd-total #grand_total_balance_check { font-weight: 700; letter-spacing: 0; font-size: 0.8rem; }
+/* action bar */
+.dru-dash .dd-actionbar {
+    position: sticky; bottom: 0.75rem; z-index: 60; margin-top: 1rem; /* above the intro-y cards (theme gives them z-index up to 50) */ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+    padding: 0.8rem 1.1rem; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(6px); border: 1px solid var(--dd-line); border-radius: var(--dd-radius); box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+}
+.dru-dash .dd-actionbar-hint { font-size: 0.82rem; color: var(--dd-muted); }
+.dru-dash .dd-actionbar-btns { display: flex; gap: 0.5rem; margin-left: auto; }
+.dru-dash .dd-actionbar .btn { border-radius: 999px; padding: 0.55rem 1.4rem; font-weight: 600; margin: 0 !important; }
+.dru-dash .dd-actionbar .btn-primary { background: #1c3faa; border-color: #1c3faa; }
+/* KPI picker (x-dru.set-kpi #kpiModal, moved to <body> when open): only on this page */
+body:has(.dd-borang) #kpiModal .modal-content { border: 0; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25); }
+body:has(.dd-borang) #kpiModal .modal-header { border-bottom: 1px solid #e2e8f0; padding: 1rem 1.25rem; }
+body:has(.dd-borang) #kpiModal .modal-title { font-weight: 700; font-size: 1rem; }
+body:has(.dd-borang) #kpiModal .form-control { min-height: 2.5rem; border-color: #dbe2ea; border-radius: 10px 0 0 10px; }
+body:has(.dd-borang) #kpiModal .kpi-search-btn { border-radius: 0 10px 10px 0; background: #1c3faa; border-color: #1c3faa; }
+body:has(.dd-borang) #kpiModal .search-content .btn { border-radius: 999px; }
+@media (max-width: 767.98px) {
+    .dru-dash .dd-fgrid, .dru-dash .dd-fcard-body.dd-fgrid { grid-template-columns: minmax(0, 1fr); }
+    .dru-dash .dd-fcard-head, .dru-dash .dd-fcard-body { padding-left: 1rem; padding-right: 1rem; }
+    .dru-dash .dd-members .member_entry { grid-template-columns: minmax(0, 1fr) auto !important; }
+    .dru-dash .dd-members .member_entry > .g-col-11 { grid-column: 1 / 2 !important; }
+    .dru-dash .dd-members .member_entry > .g-col-1 { grid-column: 2 / 3 !important; }
+    .dru-dash .dd-members .member_entry .grid.columns-2 { grid-template-columns: minmax(0, 1fr) !important; }
+    .dru-dash .dd-actionbar { bottom: 0.5rem; }
+    .dru-dash .dd-actionbar-hint { display: none; }
+    .dru-dash .dd-actionbar-btns { width: 100%; }
+    .dru-dash .dd-actionbar-btns > * { flex: 1; text-align: center; justify-content: center; }
 }
 
 /* ---------- Keseluruhan (.dd-kes): grouped tables per plan, on top of the .dd-ca styles ---------- */
