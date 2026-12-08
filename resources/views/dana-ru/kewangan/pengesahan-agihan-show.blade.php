@@ -183,7 +183,7 @@
             <span class="dd-pill @if($plan_form->plan_form_declaration_date) dd-pill--ok @else dd-pill--muted @endif dd-pa-declare-status">@if($plan_form->plan_form_declaration_date) Telah diperakui @else Belum diperakui @endif</span>
             <div class="d-flex dd-pa-declare-text">
                 <input id="declaration" type="checkbox" class="form-check-input border me-3" @if($plan_form->plan_form_declaration_date) checked  @endif disabled>
-                <label class="select-none" for="declaration"><p class="text-justify">Saya dengan ini berjanji akan memastikan peruntukan yang diterima digunakan selaras dengan perancangan projek/program ini bagi mencapai sasaran KPI Tahun 2023. Saya juga akan mematuhi semua syarat-syarat agihan yang ditetapkan oleh Urusetia dan juga memastikan perbelanjaan dilaksanakan dengan mematuhi semua peraturan kewangan yang ditetapkan.</p></label>
+                <label class="select-none" for="declaration"><p class="text-justify">Saya dengan ini berjanji akan memastikan peruntukan yang diterima digunakan selaras dengan perancangan projek/program ini bagi mencapai sasaran KPI Tahun {{ $plan_form->plan_year }}. Saya juga akan mematuhi semua syarat-syarat agihan yang ditetapkan oleh Urusetia dan juga memastikan perbelanjaan dilaksanakan dengan mematuhi semua peraturan kewangan yang ditetapkan.</p></label>
             </div>
             <dl class="dd-pa-declare-meta">
                 <div>

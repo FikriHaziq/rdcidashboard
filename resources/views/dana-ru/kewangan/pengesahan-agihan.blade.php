@@ -97,7 +97,7 @@
                                             <th class="text-nowrap">PTJ PIC</th>
                                             <th class="text-nowrap">JENIS AGIHAN</th>
                                             <th class="text-nowrap">CHARGELINE</th>
-                                            <th class="text-nowrap text-end">PERUNTUKAN AGIHAN 2023</th>
+                                            <th class="text-nowrap text-end">PERUNTUKAN AGIHAN {{ $year }}</th>
                                             <th class="text-nowrap text-center">STATUS PERAKUAN PIC</th>
                                             <th class="text-nowrap text-center">PERINGATAN</th>
                                             <th class="text-nowrap">NO. RUJ. PINDAHAN UTMFIN</th>
@@ -182,7 +182,7 @@
                                             <th class="text-nowrap">PTJ PIC</th>
                                             <th class="text-nowrap">JENIS AGIHAN</th>
                                             <th class="text-nowrap">CHARGELINE</th>
-                                            <th class="text-nowrap text-end">PERUNTUKAN AGIHAN 2023</th>
+                                            <th class="text-nowrap text-end">PERUNTUKAN AGIHAN {{ $year }}</th>
                                             <th class="text-nowrap text-center">STATUS PERAKUAN PIC</th>
                                             <th class="text-nowrap text-center">PERINGATAN</th>
                                             <th class="text-nowrap">NO. RUJ. PINDAHAN UTMFIN</th>
