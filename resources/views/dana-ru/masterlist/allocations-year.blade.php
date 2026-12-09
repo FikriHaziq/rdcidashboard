@@ -20,7 +20,7 @@
     'below' => 'dana-ru.masterlist.partials.year-actions',
 ])
 <div class="dd-ml-alerts">
-    @if(!$allocations_year->allocation_main_fund_status)
+    @if(!optional($allocations_year)->allocation_main_fund_status)
     <div class="intro-y">
         <div class="alert dd-pa-alert dd-pa-alert--warn alert-dismissible fade show d-flex align-items-center" role="alert">
             <i data-feather="archive" class="w-5 h-5 me-2"></i>
@@ -29,7 +29,7 @@
         </div>
     </div>
     @endif
-    @if(!$allocations_year->allocation_dist_fund_status)
+    @if(!optional($allocations_year)->allocation_dist_fund_status)
     <div class="intro-y">
         <div class="alert dd-pa-alert dd-ml-alert--info alert-dismissible fade show d-flex align-items-center" role="alert">
             <i data-feather="briefcase" class="w-5 h-5 me-2"></i>

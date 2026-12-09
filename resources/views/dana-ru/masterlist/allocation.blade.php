@@ -63,7 +63,7 @@
                     <tr>
                         <td class="dd-pa-no">{{ $loop->iteration }}</td>
                         <td class="dd-ml-filename">{{ $file->filename }}</td>
-                        <td class="dd-pa-mono whitespace-nowrap">{{ date('d/m/Y h:m:s', strtotime($file->created_at)) }}</td>
+                        <td class="dd-pa-mono whitespace-nowrap">{{ date('d/m/Y h:i:s A', strtotime($file->created_at)) }}</td>
                         <td>
                             <div class="dd-ml-actions">
                                 @if($file->status == 'selected')
