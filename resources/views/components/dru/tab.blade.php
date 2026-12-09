@@ -1,5 +1,7 @@
-<div class="d-flex p-5 align-item-center border-bottom border-gray-200 dark-border-dark-5">
-    <ul class="nav nav-pills w-full w-lg-1/2  bg-theme-8 bg-opacity-50 dark-bg-dark-2 rounded-2 p-1" id="pills-tab" role="tablist">
+{{-- Borang Agihan tabs (also used by kewangan/perbelanjaan/program-show): segmented pills styled from dru-dashboard.css (.dd-sa-tabs + .dd-segment).
+     The wrapper carries .dru-dash so it is styled wherever it is used; button ids, data-bs-* targets and the @if conditions are unchanged. --}}
+<div class="dru-dash dd-sa-tabs">
+    <ul class="nav nav-pills dd-segment" id="pills-tab" role="tablist">
         <li class="nav-item flex-1" role="pemantauan">
             <button class="nav-link w-full py-1.5 px-2 @if(in_array($tab, [null,'list'])) active @endif" id="list-tab" data-bs-toggle="pill" data-bs-target="#list" type="button" role="tab" aria-controls="list" aria-selected="true">Borang Agihan</button>
         </li>

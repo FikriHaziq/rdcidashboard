@@ -3,6 +3,7 @@
 @slot("submodule") Rekod Perbelanjaan @endslot
 @include('dana-ru.partials.datatables')
 @push('custom-css')
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=28" rel="stylesheet" />
 <style>
 .ts-control {
     -moz-padding-start: calc(.75rem - 3px);
@@ -32,48 +33,43 @@
 
 @endpush
 @slot('content')
-<x-title>
-    @if($plan_form->ddf_status == 'active')
-    Q.{{ getAppendedPtjCode($plan_form->ptj_code, 7) }}.{{ $plan_form->ddf_code }}.{{ getProjectSecondCode($plan_form->ddf_code_2) }} - {{ strtoupper($plan_form->ddf_title) }}
-    @else
-    {{ strtoupper($plan_form->ddf_title) }}
-    @endif
-</x-title>
-<div class="row gap-y-6 mt-5 justify-content-center">
-    <div class="intro-y col-12 col-xl-8">
-        <div class="intro-y box">
-            <div class="p-5">
-                <h2 class="mx-auto mb-5 text-center fs-base fw-bold">REKOD PERBELANJAAN</h2>
-                <div class="intro-y row mt-5 mb-5">
-                    <div class="col-12">
-                        <div class="grid grid-cols-12 gap-3">
-                            <div class="g-col-3 box p-5 cursor-pointer zoom-in" style="background-color: #4AC4D2">
-                                <div class="fw-medium fs-base text-white">JUMLAH</div>
-                                <div class="fw-bold fs-lg text-white">RM {{ number_format($total, 2, '.', ',') }}</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="intro-y mb-5">
-                    <div class="overflow-x-auto table-responsive">
-                        <table class="table table-bordered table-hover compact" id="datatable">
-                            <thead>
-                                <tr>
-                                    <th class="whitespace-nowrap">#</th>
-                                    <th class="whitespace-nowrap">PUSAT KOS</th>
-                                    <th class="whitespace-nowrap">SODO</th>
-                                    <th class="whitespace-nowrap">BULAN</th>
-                                    <th class="whitespace-nowrap">JUMLAH (RM)</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
+{{-- Rekod Perbelanjaan (senarai-agihan/expenses-record). Styled from dru-dashboard.css ("Senarai Agihan", .dd-sa, DataTable like the Carian results).
+     Layout and labels only: table#datatable, its columns and the initDruTable() call below are unchanged. --}}
+@php
+    $ddPaTitle = $plan_form->ddf_status == 'active'
+        ? 'Q.' . getAppendedPtjCode($plan_form->ptj_code, 7) . '.' . $plan_form->ddf_code . '.' . getProjectSecondCode($plan_form->ddf_code_2) . ' - ' . strtoupper($plan_form->ddf_title)
+        : strtoupper($plan_form->ddf_title);
+@endphp
+<div class="dru-dash dd-sa dd-sa-exp">
+@include('dana-ru.dashboard.partials.header', [
+    'eyebrow' => 'Dana RU · Senarai Agihan',
+    'title' => trim($ddPaTitle) !== '' ? $ddPaTitle : 'Rekod Perbelanjaan', {{-- this controller passes the plan form model, which has no ddf_* fields, so the old x-title was blank --}}
+    'subtitle' => 'Transaksi perbelanjaan yang direkodkan bagi chargeline ini.',
+    'filter' => false,
+])
+<div class="dd-summary dd-sa-expsummary intro-y">
+    <div class="dd-summary-item">
+        <span class="dd-summary-label">Jumlah Perbelanjaan</span>
+        <span class="dd-summary-value">RM {{ number_format($total, 2, '.', ',') }}</span>
     </div>
+</div>
+<x-dru.dash-card class="dd-results intro-y" title="Rekod Perbelanjaan" subtitle="Senarai transaksi mengikut pusat kos, SODO dan bulan.">
+    <div class="dd-results-wrap">
+        <table class="table table-hover compact w-full" id="datatable">
+            <thead>
+                <tr>
+                    <th class="whitespace-nowrap">#</th>
+                    <th class="whitespace-nowrap">PUSAT KOS</th>
+                    <th class="whitespace-nowrap">SODO</th>
+                    <th class="whitespace-nowrap">BULAN</th>
+                    <th class="whitespace-nowrap">JUMLAH (RM)</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+</x-dru.dash-card>
 </div>
 
 @endslot
