@@ -51,7 +51,7 @@
                         <tr>
                             <td>{{ $loop->iteration }}</td>
                             <td>{{ $file->filename }}</td>
-                            <td>{{ date('d/m/Y h:m:s', strtotime($file->created_at)) }}</td>
+                            <td>{{ date('d/m/Y h:i:s A', strtotime($file->created_at)) }}</td>
                             <td>
                                 @if($file->status == 'selected')
                                 <a class="btn btn-sm btn-success" id="file_{{$file->id}}">Imported</a>
