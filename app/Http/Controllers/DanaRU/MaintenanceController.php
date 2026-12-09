@@ -59,7 +59,7 @@ class MaintenanceController extends Controller
     }
 
     public function tabungIndukEdit($id){
-        $main_fund = DruMainFund::find($id);
+        $main_fund = DruMainFund::findOrFail($id);
         return view('dana-ru.maintenance.main-fund.edit', compact('main_fund'));
     }
 
@@ -79,7 +79,7 @@ class MaintenanceController extends Controller
             'name.required' => 'Sila masukkan deskripsi.',
             'status.required' => 'Sila pilih status.',
         ]);
-        $main_fund = DruMainFund::find($id);
+        $main_fund = DruMainFund::findOrFail($id);
         $main_fund->program_id = $request->program_id;
         $main_fund->bpki_id = $request->bpki_id;
         $main_fund->code = $request->code;
@@ -93,7 +93,15 @@ class MaintenanceController extends Controller
     }
 
     public function tabungIndukDelete($id){
-        $main_fund = DruMainFund::find($id)->delete();
+        $main_fund = DruMainFund::findOrFail($id);
+        // Still used: tabung agihan link by code (dru_dist_funds.tabung_induk), projek by id (dru_projects.main_fund_id)
+        $in_use = DruDistFund::where('tabung_induk', $main_fund->code)->exists()
+            || DruProject::where('main_fund_id', $main_fund->id)->exists();
+        if ($in_use) {
+            session()->flash('error', "Tabung induk ini masih digunakan oleh tabung agihan/projek; tidak boleh dipadam.");
+            return redirect()->route('dana-ru.maintenance.tabung-induk');
+        }
+        $main_fund->delete();
         session()->flash('success', "Tabung Induk telah berjaya dipadam.");
         return redirect()->route('dana-ru.maintenance.tabung-induk');
     }
@@ -106,7 +114,7 @@ class MaintenanceController extends Controller
                     ->update(['is_draft' => 0]);
             }
         });
-        session()->flash('success', "Data is successfully activated");
+        session()->flash('success', "Semua tabung induk draf telah berjaya diaktifkan.");
         return back();
     }
 

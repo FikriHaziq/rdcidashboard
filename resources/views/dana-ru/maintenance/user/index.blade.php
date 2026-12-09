@@ -3,7 +3,7 @@
 @slot("submodule") User @endslot
 @include('dana-ru.partials.datatables')
 @push('custom-css')
-<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=33" rel="stylesheet" />
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=34" rel="stylesheet" />
 @endpush
 @slot("content")
 {{-- Maintenance · User list. Styled from dru-dashboard.css ("Maintenance User", .dd-us, on top of the Carian results card). Layout, classes and labels only:
