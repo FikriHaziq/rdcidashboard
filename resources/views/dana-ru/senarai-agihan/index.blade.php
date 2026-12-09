@@ -2,7 +2,7 @@
 @slot("module") Dana RU @endslot
 @slot("submodule") Pengesahan Agihan @endslot
 @push('custom-css')
-<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=28" rel="stylesheet" />
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=29" rel="stylesheet" />
 @endpush
 @slot("content")
 {{-- Senarai Agihan (list). Styled from dru-dashboard.css ("Senarai Agihan", .dd-sa, on top of .dd-pa). Layout, classes and labels only:

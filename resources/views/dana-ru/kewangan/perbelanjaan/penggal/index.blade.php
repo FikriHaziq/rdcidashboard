@@ -2,6 +2,7 @@
 @slot("module") Dana RU @endslot
 @slot("submodule") Perincian Perbelanjaan @endslot
 @push('custom-css')
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=29" rel="stylesheet" />
 <style>
     td.highlight {
         background-color: whitesmoke !important;
@@ -9,55 +10,69 @@
 </style>
 @endpush
 @slot('content')
-<x-title>Senarai Penggal untuk Agihan Tahun {{ $plan->year }} [{{ $plan->created_at }}]</x-title>
-<div class="intro-y grid columns-12 gap-6">
-    <div class="g-col-12 box">
-        <div class="tab-content" id="pills-tabContent">
-            <div class="pb-5 px-5">
-                <div class="intro-y d-flex py-5 align-item-center border-bottom border-gray-200 dark-border-dark-5">
-                    <a href="{{ route('dana-ru.kewangan.perbelanjaan.program.term.create', $plan->id) }}" class="btn btn-primary me-4"><i data-feather="plus" class="d-none d-sm-block w-4 h-4 me-2"></i>Penggal</a>
-                </div>
-                <div class="intro-y overflow-x-auto mt-8 mt-sm-0">
-                    <table class="table table-bordered mt-6 ">
-                        <thead class="table-dark border-b-0">
-                            <tr>
-                                <th class="whitespace-nowrap text-center">PENGGAL</th>
-                                <th class="whitespace-nowrap">NAMA</th>
-                                <th class="whitespace-nowrap">STATUS</th>
-                                <th class="whitespace-nowrap">CREATED AT</th>
-                                <th class="whitespace-nowrap">UPDATED AT</th>
-                                <th class="whitespace-nowrap"></th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-white">
-                            @forelse ($terms as $term)
-                                <tr>
-                                    <td class="text-center">{{ $term->term }}</td>
-                                    <td>{{ $term->label }}</td>
-                                    <td>
-                                        <button onclick="statusUpdate($(this), {{ $term->id }})" value="{{ $term->active }}" id="status_btn_{{ $term->id }}" class="btn btn-sm btn-{{ $term->active == 'Y' ? 'success' : 'danger' }}-soft">
-                                            {{ $term->active == 'Y' ? 'Active' : 'Disabled' }}
-                                        </button>
-                                    </td>
-                                    <td>{{ $term->created_at }}</td>
-                                    <td>{{ $term->updated_at }}</td>
-                                    <td class="text-center">
-                                        <a href="{{ route('dana-ru.kewangan.perbelanjaan.program.term.edit',  $term->id) }}" class="btn btn-sm btn-warning ms-2"><i data-feather="edit" class="w-4 h-4"></i></a>
-                                        <button onclick="deleteData({{ $term->id }})" class="btn btn-sm btn-danger ms-2"><i data-feather="trash-2" class="w-4 h-4"></i></button>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr class="intro-x bg-gray-300">
-                                    <td class="text-center" colspan="10">No record.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+{{-- Senarai Penggal (Perincian Perbelanjaan). Styled from dru-dashboard.css (.dd-pp, on top of .dd-pa). Layout, classes and labels only: the Tambah/edit/Back links,
+     the status button (onclick statusUpdate, value, id status_btn_{id}, the btn-success-soft/btn-danger-soft classes and text the script swaps) and the
+     delete button (onclick deleteData) are unchanged; the Back link moved into the header as "Kembali". --}}
+<div class="dru-dash dd-pa dd-pp dd-pp-terms">
+@include('dana-ru.dashboard.partials.header', [
+    'eyebrow' => 'Dana RU · Perincian Perbelanjaan',
+    'title' => 'Senarai Penggal',
+    'subtitle' => 'Penggal laporan perbelanjaan bagi agihan tahun ' . $plan->year . ' [' . $plan->created_at . '].',
+    'filter' => false,
+    'below' => 'dana-ru.kewangan.perbelanjaan.partials.terms-actions',
+])
+<section class="dd-pa-card intro-y mt-6">
+    <header class="dd-pa-card-head">
+        <div class="dd-pa-card-title">
+            <h2>Penggal</h2>
+            <p>Aktifkan atau nyahaktifkan penggal dengan butang status.</p>
         </div>
-        <a href="{{ route('dana-ru.kewangan.perbelanjaan.program.index', $plan->year) }}" class="intro-y btn btn-primary me-5 ms-5 mb-5">Back</a>
+        <div class="dd-pa-card-tools">
+            <a href="{{ route('dana-ru.kewangan.perbelanjaan.program.term.create', $plan->id) }}" class="btn dd-pa-bulk dd-pa-bulk--primary"><i data-feather="plus" class="w-4 h-4 me-2"></i>Tambah Penggal</a>
+        </div>
+    </header>
+    <div class="dd-sa-listbody">
+    <div class="dd-pa-tablewrap">
+        <table class="table dd-pa-table">
+            <thead>
+                <tr>
+                    <th class="whitespace-nowrap text-center">PENGGAL</th>
+                    <th class="whitespace-nowrap">NAMA</th>
+                    <th class="whitespace-nowrap">STATUS</th>
+                    <th class="whitespace-nowrap">CREATED AT</th>
+                    <th class="whitespace-nowrap">UPDATED AT</th>
+                    <th class="whitespace-nowrap text-center"><span class="visually-hidden">Tindakan</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($terms as $term)
+                    <tr>
+                        <td class="text-center"><span class="dd-pa-code">{{ $term->term }}</span></td>
+                        <td class="fw-semibold">{{ $term->label }}</td>
+                        <td>
+                            <button onclick="statusUpdate($(this), {{ $term->id }})" value="{{ $term->active }}" id="status_btn_{{ $term->id }}" class="btn btn-sm dd-pp-status btn-{{ $term->active == 'Y' ? 'success' : 'danger' }}-soft" data-toggle="tooltip" data-tippy-content="Klik untuk tukar status">
+                                {{ $term->active == 'Y' ? 'Active' : 'Disabled' }}
+                            </button>
+                        </td>
+                        <td class="dd-pa-mono">{{ $term->created_at }}</td>
+                        <td class="dd-pa-mono">{{ $term->updated_at }}</td>
+                        <td class="text-center">
+                            <div class="dd-pa-actions">
+                            <a href="{{ route('dana-ru.kewangan.perbelanjaan.program.term.edit',  $term->id) }}" class="btn dd-pa-icon" data-toggle="tooltip" data-tippy-content="Kemas kini penggal" aria-label="Kemas kini penggal"><i data-feather="edit" class="w-4 h-4"></i></a>
+                            <button onclick="deleteData({{ $term->id }})" class="btn dd-pa-icon dd-pp-icon--danger" data-toggle="tooltip" data-tippy-content="Padam penggal" aria-label="Padam penggal"><i data-feather="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr class="dd-pa-emptyrow">
+                        <td class="text-center" colspan="10">Tiada rekod.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
+    </div>
+</section>
 </div>
 @endslot
 @push('custom-js')

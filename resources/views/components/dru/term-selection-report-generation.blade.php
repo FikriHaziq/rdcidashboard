@@ -1,13 +1,15 @@
 @if ($terms->isNotEmpty())
-<div id="term_{{ $plan_id }}" class="input-group w-2/5 d-none">
-    <div class="input-group-text bg-theme-1 fs-xs text-white">LAPORAN PERBELANJAAN</div>
-    <select id="jana_laporan_{{ $report_type }}_{{ $plan_id }}" class="form-select bg-white w-64">
+{{-- Penggal report control (Perincian Perbelanjaan list). Styled from dru-dashboard.css (.dd-pp-report); #term_{plan}, the d-none the page script removes,
+     the select id, options and the generateReport() call are unchanged. --}}
+<div id="term_{{ $plan_id }}" class="input-group dd-pp-report dd-pp-term-{{ $report_type }} d-none" data-plan="{{ $plan_id }}">
+    <div class="input-group-text">Laporan Perbelanjaan</div>
+    <select id="jana_laporan_{{ $report_type }}_{{ $plan_id }}" class="form-select" aria-label="Penggal laporan perbelanjaan">
         <option value="">-- Sila pilih penggal --</option>
         @foreach ($terms as $term)
             <option value="{{ $term->term }}">{{ $term->label }}</option>
         @endforeach
     </select>
-    <button type="button" form="submission-form" class="btn btn-primary" onclick="generateReport($('#{{ $elem_id }}').val(), '{{ $report_type }}')"> JANA </button>
+    <button type="button" form="submission-form" class="btn btn-primary" onclick="generateReport($('#{{ $elem_id }}').val(), '{{ $report_type }}')"><i data-feather="file-text" class="w-4 h-4 me-1"></i> Jana</button>
 </div>
 @endif
 
