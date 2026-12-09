@@ -470,6 +470,8 @@ class DatatableController extends Controller
         $query = $query->get();
             return DataTables::of($query)
             ->addIndexColumn()
+            ->editColumn('created_at', fn ($row) => $row->created_at ? \Carbon\Carbon::parse($row->created_at)->format('d/m/Y h:i:s A') : '')
+            ->editColumn('updated_at', fn ($row) => $row->updated_at ? \Carbon\Carbon::parse($row->updated_at)->format('d/m/Y h:i:s A') : '')
             ->addColumn('main_faculty', function ($row) {
                 if($row->pf_id) $html = '<a href="'.route('dana-ru.maintenance.faculty.edit', $row->pf_id).'" class="btn-link text-theme-10">'.$row->p_faculty.'</a>';
                 else $html = '<span></span>';
