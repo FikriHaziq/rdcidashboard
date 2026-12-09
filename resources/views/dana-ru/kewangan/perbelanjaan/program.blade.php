@@ -83,7 +83,7 @@
                                 <tbody id="list_{{ $list->plan_id }}" class="list-body d-none">
                                     @forelse ($list->plan_forms as $i=>$plan_form)
                                     <tr>
-                                        <td class="text-nowrap dd-pa-no">{{$i}}</td>
+                                        <td class="text-nowrap dd-pa-no">{{ $loop->iteration }}</td>
                                         <td class="text-nowrap"><span class="dd-pa-code">{{ $plan_form->mrun_code }}</span></td>
                                         <td class="text-nowrap"><span class="dd-pa-code">{{ $plan_form->bpki_code }}</span></td>
                                         <td class="text-nowrap dd-pa-mono">
@@ -164,14 +164,6 @@
                             <x-dru.term-selection-report-generation :planId="$list->plan_id" :terms="$list->terms" elemId="agihan_semula_id" report_type="as" />
                             @empty
                             @endforelse
-                            <div class="input-group dd-pp-report">
-                                <div class="input-group-text">Laporan</div>
-                                <select id="jana_laporan" class="form-select" aria-label="Penggal laporan">
-                                    <option value="1" selected>PENGGAL 1</option>
-                                    <option value="2">PENGGAL 2</option>
-                                </select>
-                                <button type="button" form="submission-form" class="btn btn-primary" onclick="generateReport($('#agihan_semula_id').val())"><i data-feather="file-text" class="w-4 h-4 me-1"></i> Jana</button>
-                            </div>
                             @endif
                         </div>
                         <div class="dd-pa-tablewrap">
@@ -195,7 +187,7 @@
                                 <tbody id="as_list_{{ $list->plan_id }}" class="as_list-body d-none">
                                     @forelse ($list->plan_forms as $i=>$plan_form)
                                     <tr>
-                                        <td class="text-nowrap dd-pa-no">{{$i}}</td>
+                                        <td class="text-nowrap dd-pa-no">{{ $loop->iteration }}</td>
                                         <td class="text-nowrap"><span class="dd-pa-code">{{ $plan_form->mrun_code }}</span></td>
                                         <td class="text-nowrap"><span class="dd-pa-code">{{ $plan_form->bpki_code }}</span></td>
                                         <td class="text-nowrap dd-pa-mono">
@@ -285,13 +277,16 @@
 
     function changeAgihan(plan_id) {
         $(".list-body").addClass('d-none');
-        $("#term_"+plan_id).removeClass('d-none');
+        $(".dd-pp-term-a").addClass('d-none');
+        $(".dd-pp-term-a[data-plan='"+plan_id+"']").removeClass('d-none');
         $("#list_"+plan_id).removeClass('d-none');
         $("#agihan_id").val(plan_id);
     }
 
     function changeAgihanSemula(plan_id) {
-        $(".as-list-body").addClass('d-none');
+        $(".as_list-body").addClass('d-none');
+        $(".dd-pp-term-as").addClass('d-none');
+        $(".dd-pp-term-as[data-plan='"+plan_id+"']").removeClass('d-none');
         $("#as_list_"+plan_id).removeClass('d-none');
         $("#agihan_semula_id").val(plan_id);
     }
