@@ -1,5 +1,5 @@
 /*
- * Dana RU pages (BPKI, MRUN, Agihan Program, Carian landing + search pages, Cadangan Agihan + Keseluruhan, summary cards, plan modals, Borang Cadangan Agihan, Sila pilih picker, Kertas Kerja, Pengesahan Agihan, Senarai Agihan, Perincian Perbelanjaan) — page-scoped styles. Everything sits under .dru-dash,
+ * Dana RU pages (BPKI, MRUN, Agihan Program, Carian landing + search pages, Cadangan Agihan + Keseluruhan, summary cards, plan modals, Borang Cadangan Agihan, Sila pilih picker, Kertas Kerja, Pengesahan Agihan, Senarai Agihan, Perincian Perbelanjaan, Masterlist Allocation) — page-scoped styles. Everything sits under .dru-dash,
  * so the shared dashboard.css (also used by the Carian pages) is untouched.
  */
 .dru-dash {
@@ -937,4 +937,92 @@
     .dru-dash .dd-filter-actions .btn { flex: 1; }
     .dru-dash .dd-summary-value { font-size: 1.2rem; }
     .dru-dash .dd-kpi-value { font-size: 1.55rem; }
+}
+
+/* ---------- Masterlist Allocation (.dd-ml, masterlist/allocation + allocations-year): upload card with styled FilePond, files table like the Carian results with status pill + compact actions,
+   year status tiles, header process buttons with hints; the year page DataTable keeps the createdRow warning rows readable. Header eyebrow can be a breadcrumb link (dd-eyebrow-link). ---------- */
+.dru-dash .dd-eyebrow-link { color: #fff; text-decoration: none; }
+.dru-dash .dd-eyebrow-link:hover, .dru-dash .dd-eyebrow-link:focus-visible { color: #fff; opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+.dru-dash.dd-ml .dd-ml-top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.25rem; align-items: start; margin-top: 1.5rem; }
+.dru-dash.dd-ml .dd-ml-top .dd-results { margin-top: 0; }
+.dru-dash.dd-ml .dd-ml-headicon { flex: none; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; border-radius: 12px; background: #eef2ff; color: #1c3faa; }
+.dru-dash.dd-ml .dd-pa-card-head .dd-pa-card-title { flex: 1 1 12rem; }
+/* upload */
+.dru-dash.dd-ml .dd-ml-upload-body { padding: 1.1rem 1.4rem 1.25rem; }
+.dru-dash.dd-ml .dd-ml-upload form { margin: 0; }
+.dru-dash.dd-ml .filepond--root { margin-bottom: 0; font-family: inherit; }
+.dru-dash.dd-ml .filepond--panel-root { background: #f8fafc; border: 1.5px dashed #b6c2d6; border-radius: 14px; }
+.dru-dash.dd-ml .filepond--root:hover .filepond--panel-root { border-color: #1c3faa; background: #f5f7ff; }
+.dru-dash.dd-ml .filepond--drop-label { min-height: 7.5rem; color: #475569; font-size: 0.9rem; }
+.dru-dash.dd-ml .filepond--label-action { color: #1c3faa; text-decoration-color: #c7d2fe; font-weight: 700; }
+.dru-dash.dd-ml .dd-ml-filestatus { margin-top: 0.85rem; }
+.dru-dash.dd-ml .dd-ml-filestatus-box { display: flex; align-items: center; gap: 0.5rem; padding: 0.65rem 0.9rem; border: 1px solid #bbf7d0; border-radius: 12px; background: #f0fdf4; color: #15803d; font-size: 0.86rem; font-weight: 600; }
+.dru-dash.dd-ml .dd-ml-filestatus-box p { margin: 0; }
+.dru-dash.dd-ml .dd-ml-upload-foot { display: flex; justify-content: flex-end; margin-top: 1rem; }
+.dru-dash.dd-ml .dd-ml-uploadbtn { display: inline-flex; align-items: center; min-width: 8.5rem; justify-content: center; border-radius: 999px; background: #1c3faa; border-color: #1c3faa; font-weight: 600; }
+.dru-dash.dd-ml .dd-ml-uploadbtn:hover { background: #163391; border-color: #163391; }
+/* files table */
+.dru-dash.dd-ml .dd-ml-filetable td { vertical-align: middle; }
+.dru-dash.dd-ml .dd-ml-filename { font-weight: 600; overflow-wrap: anywhere; min-width: 10rem; }
+.dru-dash.dd-ml .dd-ml-actions { display: flex; align-items: center; gap: 0.45rem; flex-wrap: nowrap; }
+.dru-dash.dd-ml .dd-ml-actions a { cursor: pointer; text-decoration: none; }
+.dru-dash.dd-ml .dd-ml-imported { cursor: default !important; }
+.dru-dash.dd-ml .dd-ml-import { padding: 0.35rem 0.85rem; font-size: 0.78rem; white-space: nowrap; }
+.dru-dash.dd-ml .dd-ml-del { width: 1.9rem; height: 1.9rem; color: #dc2626; border-color: #fecaca; background: #fef2f2; }
+.dru-dash.dd-ml .dd-ml-del:hover, .dru-dash.dd-ml .dd-ml-del:focus-visible { background: #dc2626; border-color: #dc2626; color: #fff; }
+/* year tiles */
+.dru-dash.dd-ml .dd-ml-years-card { margin-top: 1.5rem; }
+.dru-dash.dd-ml .dd-ml-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; margin: 0; padding: 0; list-style: none; font-size: 0.76rem; color: var(--dd-muted); }
+.dru-dash.dd-ml .dd-ml-legend li { display: inline-flex; align-items: center; gap: 0.3rem; }
+.dru-dash.dd-ml .dd-ml-dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; }
+.dru-dash.dd-ml .dd-ml-dot--ok { background: #16a34a; }
+.dru-dash.dd-ml .dd-ml-dot--bad { background: #dc2626; }
+.dru-dash.dd-ml .dd-ml-years { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 0.85rem; padding: 1.1rem 1.4rem 1.4rem; }
+.dru-dash.dd-ml .dd-ml-tile { display: flex; align-items: center; gap: 0.4rem; height: 100%; padding: 0.85rem 0.9rem; border-radius: 12px; border: 1px solid var(--dd-line); border-left-width: 4px; background: #fff; color: var(--dd-ink); text-decoration: none; transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
+.dru-dash.dd-ml .dd-ml-tile:hover, .dru-dash.dd-ml .dd-ml-tile:focus-visible { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08); color: var(--dd-ink); }
+.dru-dash.dd-ml .dd-ml-tile:focus-visible { outline: 2px solid #1c3faa; outline-offset: 2px; }
+.dru-dash.dd-ml .dd-ml-tile--ok { border-color: #bbf7d0; border-left-color: #16a34a; background: #f7fdf9; }
+.dru-dash.dd-ml .dd-ml-tile--warn { border-color: #fde68a; border-left-color: #d97706; background: #fffcf2; }
+.dru-dash.dd-ml .dd-ml-tile--none { border-left-color: #cbd5e1; background: #f8fafc; }
+.dru-dash.dd-ml .dd-ml-tile-text { margin-right: auto; min-width: 0; }
+.dru-dash.dd-ml .dd-ml-tile-year { font-size: 1.15rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.dru-dash.dd-ml .dd-ml-tile-state { display: block; margin-top: 0.1rem; font-size: 0.72rem; font-weight: 600; color: var(--dd-muted); }
+.dru-dash.dd-ml .dd-ml-tile--ok .dd-ml-tile-state { color: #15803d; }
+.dru-dash.dd-ml .dd-ml-tile--warn .dd-ml-tile-state { color: #b45309; }
+.dru-dash.dd-ml .dd-ml-fund { flex: none; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 1px solid currentColor; }
+.dru-dash.dd-ml .dd-ml-fund.text-theme-9 { color: #16a34a !important; background: #f0fdf4; }
+.dru-dash.dd-ml .dd-ml-fund.text-theme-6 { color: #dc2626 !important; background: #fef2f2; }
+/* year page: process buttons in the header */
+.dru-dash.dd-ml .dd-ml-procs { gap: 0.6rem; }
+.dru-dash.dd-ml .dd-ml-proc { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.55rem 1rem 0.55rem 0.85rem; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.14); color: #fff; text-align: left; }
+.dru-dash.dd-ml .dd-ml-proc:hover, .dru-dash.dd-ml .dd-ml-proc:focus-visible { background: rgba(255, 255, 255, 0.26); }
+.dru-dash.dd-ml .dd-ml-proc:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.dru-dash.dd-ml .dd-ml-proc--main { background: #fff; border-color: #fff; color: #1c3faa; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18); }
+.dru-dash.dd-ml .dd-ml-proc--main:hover, .dru-dash.dd-ml .dd-ml-proc--main:focus-visible { background: #eef2ff; }
+.dru-dash.dd-ml .dd-ml-proc span { display: flex; flex-direction: column; line-height: 1.2; }
+.dru-dash.dd-ml .dd-ml-proc strong { font-size: 0.86rem; font-weight: 700; }
+.dru-dash.dd-ml .dd-ml-proc small { font-size: 0.72rem; opacity: 0.85; }
+/* year page: alerts, legend, table */
+.dru-dash.dd-ml .dd-ml-alerts { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1rem; }
+.dru-dash.dd-ml .dd-ml-alerts:empty { display: none; }
+.dru-dash.dd-ml .dd-ml-alert--info { border-color: #c7d2fe; background: #eef2ff; color: #1c3faa; }
+.dru-dash.dd-ml .dd-ml-legendrow { display: flex; align-items: center; gap: 0.55rem; margin: 0.5rem 0 0.25rem; font-size: 0.8rem; color: var(--dd-muted); }
+.dru-dash.dd-ml .dd-ml-swatch { flex: none; width: 2rem; height: 0.85rem; border-radius: 4px; border: 1px solid #fcd34d; }
+.dru-dash.dd-ml .dd-ml-results #datatable tbody tr.bg-warning.bg-opacity-20 > td { background-color: #fef9c3 !important; color: var(--dd-ink); }
+.dru-dash.dd-ml .dd-ml-results #datatable tbody tr.bg-warning.bg-opacity-20 > td:first-child { box-shadow: inset 3px 0 0 #f59e0b; }
+.dru-dash.dd-ml .dd-ml-results #datatable tbody tr.bg-warning.bg-opacity-20:hover > td { background-color: #fef08a !important; }
+@media (max-width: 991.98px) {
+    .dru-dash.dd-ml .dd-ml-top { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 575.98px) {
+    .dru-dash.dd-ml .dd-ml-years { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; padding: 0.9rem 1rem 1.1rem; }
+    .dru-dash.dd-ml .dd-ml-tile { flex-wrap: wrap; padding: 0.7rem; }
+    .dru-dash.dd-ml .dd-ml-tile-text { flex: 1 0 100%; margin-bottom: 0.35rem; }
+    .dru-dash.dd-ml .dd-ml-upload-body { padding: 1rem; }
+    .dru-dash.dd-ml .dd-ml-uploadbtn { width: 100%; }
+    .dru-dash.dd-ml .dd-ml-proc { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .dru-dash.dd-ml .dd-ml-tile { transition: none; }
+    .dru-dash.dd-ml .dd-ml-tile:hover { transform: none; }
 }
