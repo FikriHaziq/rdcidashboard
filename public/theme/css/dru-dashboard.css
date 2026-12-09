@@ -1,5 +1,5 @@
 /*
- * Dana RU pages (BPKI, MRUN, Agihan Program, Carian landing + search pages, Cadangan Agihan + Keseluruhan, summary cards, plan modals, Borang Cadangan Agihan, Sila pilih picker, Kertas Kerja, Pengesahan Agihan, Senarai Agihan, Perincian Perbelanjaan, Masterlist Allocation) — page-scoped styles. Everything sits under .dru-dash,
+ * Dana RU pages (BPKI, MRUN, Agihan Program, Carian landing + search pages, Cadangan Agihan + Keseluruhan, summary cards, plan modals, Borang Cadangan Agihan, Sila pilih picker, Kertas Kerja, Pengesahan Agihan, Senarai Agihan, Perincian Perbelanjaan, Masterlist Allocation + Expenses) — page-scoped styles. Everything sits under .dru-dash,
  * so the shared dashboard.css (also used by the Carian pages) is untouched.
  */
 .dru-dash {
@@ -1025,4 +1025,22 @@
 @media (prefers-reduced-motion: reduce) {
     .dru-dash.dd-ml .dd-ml-tile { transition: none; }
     .dru-dash.dd-ml .dd-ml-tile:hover { transform: none; }
+}
+/* Masterlist Expenses (same .dd-ml page): plain year link tiles (no status logic there), two-item legend, and the createdRow "tabung induk tidak wujud" rows (bg-theme-6) */
+.dru-dash.dd-ml .dd-ml-tile--link { border-left-color: #1c3faa; }
+.dru-dash.dd-ml .dd-ml-tile--link .dd-ml-tile-state { color: #1c3faa; }
+.dru-dash.dd-ml .dd-ml-tile-go { flex: none; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border-radius: 50%; background: #eef2ff; color: #1c3faa; transition: transform 0.15s ease; }
+.dru-dash.dd-ml .dd-ml-tile:hover .dd-ml-tile-go { transform: translateX(2px); }
+.dru-dash.dd-ml .dd-ml-legendrow { flex-wrap: wrap; gap: 0.4rem 1.25rem; }
+.dru-dash.dd-ml .dd-ml-legenditem { display: inline-flex; align-items: center; gap: 0.55rem; }
+.dru-dash.dd-ml .dd-ml-swatch--bad { border-color: #fca5a5; }
+.dru-dash.dd-ml .dd-ml-results #datatable tbody tr.bg-theme-6.bg-opacity-20 > td { background-color: #fee2e2 !important; color: var(--dd-ink); }
+.dru-dash.dd-ml .dd-ml-results #datatable tbody tr.bg-theme-6.bg-opacity-20 > td:first-child { box-shadow: inset 3px 0 0 #dc2626; }
+.dru-dash.dd-ml .dd-ml-results #datatable tbody tr.bg-theme-6.bg-opacity-20:hover > td { background-color: #fecaca !important; }
+@media (max-width: 575.98px) {
+    .dru-dash.dd-ml .dd-ml-tile--link { flex-wrap: nowrap; }
+    .dru-dash.dd-ml .dd-ml-tile--link .dd-ml-tile-text { flex: 1 1 auto; margin-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .dru-dash.dd-ml .dd-ml-tile-go { transition: none; }
 }

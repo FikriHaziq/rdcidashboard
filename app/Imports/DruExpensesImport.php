@@ -13,6 +13,10 @@ class DruExpensesImport implements WithMultipleSheets, SkipsUnknownSheets
     
     public function  __construct($migration_code)
     {
+        // Never delete without a migration code: whereMigration(null) would match every row with no code
+        if (blank($migration_code)) {
+            throw new \InvalidArgumentException('DruExpensesImport needs a migration code; import cancelled to avoid data loss.');
+        }
         MasterlistDruExpenses::whereMigration($migration_code)->delete();
         $this->migration_code = $migration_code;
     }
