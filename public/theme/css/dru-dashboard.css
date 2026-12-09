@@ -1,5 +1,5 @@
 /*
- * Dana RU pages (BPKI, MRUN, Agihan Program, Carian landing + search pages, Cadangan Agihan + Keseluruhan, summary cards, plan modals, Borang Cadangan Agihan, Sila pilih picker, Kertas Kerja, Pengesahan Agihan, Senarai Agihan) — page-scoped styles. Everything sits under .dru-dash,
+ * Dana RU pages (BPKI, MRUN, Agihan Program, Carian landing + search pages, Cadangan Agihan + Keseluruhan, summary cards, plan modals, Borang Cadangan Agihan, Sila pilih picker, Kertas Kerja, Pengesahan Agihan, Senarai Agihan, Perincian Perbelanjaan) — page-scoped styles. Everything sits under .dru-dash,
  * so the shared dashboard.css (also used by the Carian pages) is untouched.
  */
 .dru-dash {
@@ -783,20 +783,20 @@
 .dru-dash.dd-sa-pic { padding-bottom: 0.5rem; }
 .dru-dash.dd-sa-pic .dd-fcard:first-of-type { margin-top: 1rem; }
 .dru-dash.dd-sa-pic .dd-label { text-transform: uppercase; }
-/* fillable vs read-only: follows the real [readonly]/:disabled state (view mode makes most fields read-only), never fixed ids.
+/* fillable vs read-only (x-dru.pic-form, Penggal create/edit, program-show verification): follows the real [readonly]/:disabled state (view mode makes most fields read-only), never fixed ids.
    Fillable = white, clear border, focus ring, text cursor. Read-only = flat muted surface, no ring, default cursor; its RM/% addons blend in, so it reads as a display value. */
-.dru-dash.dd-sa-pic .form-control:not([readonly]):not(:disabled), .dru-dash.dd-sa-pic .form-select:not(:disabled), .dru-dash.dd-sa-pic .ts-wrapper:not(.disabled) .ts-control { background-color: #fff; border-color: #a9b6c8; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); cursor: text; }
-.dru-dash.dd-sa-pic .form-select:not(:disabled), .dru-dash.dd-sa-pic .ts-wrapper:not(.disabled) .ts-control { cursor: pointer; }
-.dru-dash.dd-sa-pic .form-control:not([readonly]):not(:disabled):hover, .dru-dash.dd-sa-pic .form-select:not(:disabled):hover { border-color: #64748b; }
-.dru-dash.dd-sa-pic .form-control:not([readonly]):not(:disabled):focus, .dru-dash.dd-sa-pic .form-select:not(:disabled):focus, .dru-dash.dd-sa-pic .ts-wrapper.focus:not(.disabled) .ts-control { border-color: #1c3faa; box-shadow: 0 0 0 3px rgba(28, 63, 170, 0.18); }
-.dru-dash.dd-sa-pic .form-control[readonly], .dru-dash.dd-sa-pic .form-control:disabled, .dru-dash.dd-sa-pic .form-select:disabled, .dru-dash.dd-sa-pic .ts-wrapper.disabled .ts-control { background-color: #eaeff5; border-color: #eaeff5; box-shadow: none; cursor: default; }
-.dru-dash.dd-sa-pic .form-control[readonly]:focus, .dru-dash.dd-sa-pic .form-control:disabled:focus { border-color: #eaeff5; box-shadow: none; }
-.dru-dash.dd-sa-pic .form-control[readonly]:not([class*="text-theme-"]), .dru-dash.dd-sa-pic .form-select:disabled { color: #334155; }
-.dru-dash.dd-sa-pic .form-select:disabled, .dru-dash.dd-sa-pic .ts-wrapper.disabled .ts-control { background-image: none; }
-.dru-dash.dd-sa-pic .input-group:has(> .form-control[readonly], > .form-control:disabled) > .input-group-text { background: #dfe6ee; border-color: #dfe6ee; color: #64748b; }
-.dru-dash.dd-sa-pic .input-group:has(> .form-control:not([readonly]):not(:disabled)) > .input-group-text { background: #f1f5f9; border-color: #a9b6c8; color: #1e293b; }
-.dru-dash.dd-sa-pic .input-group:has(> .form-control:not([readonly]):not(:disabled):focus) { border-radius: 10px; box-shadow: 0 0 0 3px rgba(28, 63, 170, 0.18); }
-.dru-dash.dd-sa-pic .input-group:has(> .form-control:not([readonly]):not(:disabled):focus) > .form-control:focus { box-shadow: none; }
+:is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .form-control:not([readonly]):not(:disabled), :is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .form-select:not(:disabled), :is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .ts-wrapper:not(.disabled) .ts-control { background-color: #fff; border-color: #a9b6c8; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); cursor: text; }
+:is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .form-select:not(:disabled), :is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .ts-wrapper:not(.disabled) .ts-control { cursor: pointer; }
+:is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .form-control:not([readonly]):not(:disabled):hover, :is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .form-select:not(:disabled):hover { border-color: #64748b; }
+:is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .form-control:not([readonly]):not(:disabled):focus, :is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .form-select:not(:disabled):focus, :is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .ts-wrapper.focus:not(.disabled) .ts-control { border-color: #1c3faa; box-shadow: 0 0 0 3px rgba(28, 63, 170, 0.18); }
+:is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .form-control[readonly], :is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .form-control:disabled, :is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .form-select:disabled, :is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .ts-wrapper.disabled .ts-control { background-color: #eaeff5; border-color: #eaeff5; box-shadow: none; cursor: default; }
+:is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .form-control[readonly]:focus, :is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .form-control:disabled:focus { border-color: #eaeff5; box-shadow: none; }
+:is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .form-control[readonly]:not([class*="text-theme-"]), :is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .form-select:disabled { color: #334155; }
+:is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .form-select:disabled, :is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .ts-wrapper.disabled .ts-control { background-image: none; }
+:is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .input-group:has(> .form-control[readonly], > .form-control:disabled) > .input-group-text { background: #dfe6ee; border-color: #dfe6ee; color: #64748b; }
+:is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .input-group:has(> .form-control:not([readonly]):not(:disabled)) > .input-group-text { background: #f1f5f9; border-color: #a9b6c8; color: #1e293b; }
+:is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .input-group:has(> .form-control:not([readonly]):not(:disabled):focus) { border-radius: 10px; box-shadow: 0 0 0 3px rgba(28, 63, 170, 0.18); }
+:is(.dru-dash.dd-sa-pic, .dru-dash.dd-pp-termform, .dru-dash .dd-pp-verify) .input-group:has(> .form-control:not([readonly]):not(:disabled):focus) > .form-control:focus { box-shadow: none; }
 .dru-dash.dd-sa-pic .input-group > .input-group-text.percent { min-width: 5.5rem; font-variant-numeric: tabular-nums; font-size: 0.78rem; }
 .dru-dash.dd-sa-pic .input-group > .input-group-text.percent.text-theme-9 { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
 .dru-dash.dd-sa-pic .input-group > .input-group-text.percent.text-theme-6 { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
@@ -848,6 +848,46 @@
     .dru-dash.dd-sa-show:has(> .dd-actionbar) { padding-bottom: 6rem; }
     .dru-dash.dd-sa-show > .dd-actionbar { position: fixed; left: 0.75rem; right: 0.75rem; bottom: 0.5rem; margin: 0; }
     .dru-dash .dd-sa-when { flex-wrap: wrap; gap: 0.4rem; }
+}
+
+/* ---------- Perincian Perbelanjaan (.dd-pp, kewangan/perbelanjaan/program, program-show, penggal/*): program list on top of .dd-pa/.dd-sa with a plan + penggal report toolbar, program detail like the Senarai Agihan form page plus the verification card, Penggal list and form ---------- */
+.dru-dash.dd-pp .dd-yearswitch .dd-field .form-select { min-width: 7rem; }
+.dru-dash .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; } /* the theme has no .visually-hidden; used for the action-column header text */
+.dru-dash .dd-pp-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-bottom: 1rem; padding: 0.7rem; border: 1px solid var(--dd-line); border-radius: 12px; background: #f8fafc; }
+.dru-dash .dd-pp-toolbar:not(:has(.input-group:not(.d-none), .btn)) { display: none; }
+.dru-dash .dd-pp-pick, .dru-dash .dd-pp-report { width: auto; flex: 0 1 auto; flex-wrap: nowrap; max-width: 100%; }
+.dru-dash .dd-pp-pick > .input-group-text, .dru-dash .dd-pp-report > .input-group-text { border: 1px solid #c7d2fe; border-radius: 10px 0 0 10px; background: #eef2ff; color: #1c3faa; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+.dru-dash .dd-pp-pick > .form-select, .dru-dash .dd-pp-report > .form-select { min-width: 12rem; min-height: 2.4rem; border-color: #a9b6c8; background-color: #fff; font-size: 0.86rem; box-shadow: none; }
+.dru-dash .dd-pp-pick > .form-select:focus, .dru-dash .dd-pp-report > .form-select:focus { border-color: #1c3faa; box-shadow: 0 0 0 3px rgba(28, 63, 170, 0.18); }
+.dru-dash .dd-pp-pick > .form-select:last-child, .dru-dash .dd-pp-report > .btn { border-radius: 0 10px 10px 0; }
+.dru-dash .dd-pp-report > .btn { display: inline-flex; align-items: center; background: #1c3faa; border-color: #1c3faa; font-size: 0.84rem; font-weight: 600; }
+.dru-dash .dd-pp-termbtn { display: inline-flex; align-items: center; padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid #c7d2fe; background: #fff; color: #1c3faa; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+.dru-dash .dd-pp-termbtn:hover { background: #eef2ff; color: #1c3faa; }
+.dru-dash .dd-pp-pick > .dd-pp-termbtn { margin-left: -1px; border-radius: 0 10px 10px 0; border-color: #a9b6c8; }
+.dru-dash .dd-pp-title { min-width: 16rem; white-space: normal; line-height: 1.45; }
+/* Penggal list */
+.dru-dash .dd-pp-status { min-width: 6rem; border-radius: 999px; font-weight: 700; font-size: 0.76rem; }
+.dru-dash .dd-pp-icon--danger { color: #dc2626; }
+.dru-dash .dd-pp-icon--danger:hover, .dru-dash .dd-pp-icon--danger:focus-visible { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+/* program detail: verification card */
+.dru-dash .dd-pp-verify .form-control, .dru-dash .dd-pp-verify .form-select { min-height: 2.6rem; border-radius: 10px; font-size: 0.9rem; }
+.dru-dash .dd-pp-verify textarea.form-control { height: 8.5rem; resize: vertical; }
+.dru-dash .dd-pp-verify .dd-pp-status-select { max-width: 28rem; }
+.dru-dash .dd-pp-verify .status-error { font-size: 0.8rem; font-weight: 500; }
+.dru-dash .dd-pp-verify .filepond--root { margin-bottom: 0; font-family: inherit; }
+.dru-dash .dd-pp-verify .filepond--panel-root { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; }
+.dru-dash .dd-pp-verify .filepond--label-action { color: #1c3faa; font-weight: 600; }
+@media (max-width: 767.98px) {
+    .dru-dash .dd-pp-toolbar { padding: 0.6rem; }
+    .dru-dash .dd-pp-pick, .dru-dash .dd-pp-report { flex: 1 1 100%; }
+    .dru-dash .dd-pp-pick, .dru-dash .dd-pp-report { flex-wrap: wrap; }
+    .dru-dash .dd-pp-pick > .form-select, .dru-dash .dd-pp-report > .form-select { min-width: 0; width: auto; flex: 1 1 0; border-radius: 0 10px 10px 0 !important; }
+    .dru-dash .dd-pp-pick > .input-group-text, .dru-dash .dd-pp-report > .input-group-text { flex: 0 1 auto; max-width: 45%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; line-height: 1.6rem; }
+    .dru-dash .dd-pp-pick > .dd-pp-termbtn, .dru-dash .dd-pp-report > .btn { flex: 1 1 100%; justify-content: center; margin: 0.45rem 0 0 !important; border-radius: 999px !important; }
+    .dru-dash .dd-pp-verify .dd-pp-status-select { max-width: none; }
+    /* bars pinned on phones (body overflow-x:hidden stops sticky) */
+    .dru-dash.dd-pp-show:has(#verification.active) { padding-bottom: 6rem; }
+    .dru-dash.dd-pp-show .dd-pp-verifybar { position: fixed; left: 0.75rem; right: 0.75rem; bottom: 0.5rem; margin: 0; }
 }
 
 /* ---------- Keseluruhan (.dd-kes): grouped tables per plan, on top of the .dd-ca styles ---------- */
