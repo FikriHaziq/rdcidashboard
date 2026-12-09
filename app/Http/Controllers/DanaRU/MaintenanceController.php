@@ -548,7 +548,7 @@ class MaintenanceController extends Controller
     }
 
     public function facultyEdit($id){
-        $faculty = Parameter::find($id);
+        $faculty = Parameter::findOrFail($id);
         return view('dana-ru.maintenance.faculty.edit', compact('faculty'));
     }
 
@@ -559,6 +559,7 @@ class MaintenanceController extends Controller
             'parameter_name' => 'required',
             'description_1' => 'required',
             'active' => 'required',
+            'parent_id' => ['nullable', Rule::notIn([(string) $id])],
         ],
         [
             'code.required' => 'Sila masukkan kod.',
@@ -567,8 +568,9 @@ class MaintenanceController extends Controller
             'parameter_name.required' => 'Sila masukkan nama singkatan fakulti.',
             'description_1.required' => 'Sila masukkan kod nama penuh fakulti.',
             'active.required' => 'Sila pilih status.',
+            'parent_id.not_in' => 'Fakulti tidak boleh menjadi induk kepada dirinya sendiri.',
         ]);
-        $faculty = Parameter::find($id);
+        $faculty = Parameter::findOrFail($id);
         $faculty->group_id = $request->parent_id ? 2 : 1;
         $faculty->code = $request->code;
         $faculty->original_code = $request->original_code;
@@ -582,9 +584,14 @@ class MaintenanceController extends Controller
     }
 
     public function facultyDelete($id){
-        $kpi = Parameter::find($id)->delete();
+        $faculty = Parameter::findOrFail($id);
+        if (Parameter::where('parent_id', $faculty->id)->where('group_id', 2)->exists()) {
+            session()->flash('error', "Fakulti ini masih mempunyai sub-fakulti; padam atau pindahkan sub-fakulti dahulu.");
+            return redirect()->route('dana-ru.maintenance.faculty');
+        }
+        $faculty->delete();
         session()->flash('success', "Fakulti telah berjaya dipadam.");
-        return redirect()->route('dana-ru.maintenance.kpi');
+        return redirect()->route('dana-ru.maintenance.faculty');
     }
 
     public function userIndex(Request $request){
