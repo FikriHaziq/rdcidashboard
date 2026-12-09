@@ -1,5 +1,5 @@
 /*
- * Dana RU pages (BPKI, MRUN, Agihan Program, Carian landing + search pages, Cadangan Agihan + Keseluruhan, summary cards, plan modals, Borang Cadangan Agihan, Sila pilih picker, Kertas Kerja, Pengesahan Agihan) — page-scoped styles. Everything sits under .dru-dash,
+ * Dana RU pages (BPKI, MRUN, Agihan Program, Carian landing + search pages, Cadangan Agihan + Keseluruhan, summary cards, plan modals, Borang Cadangan Agihan, Sila pilih picker, Kertas Kerja, Pengesahan Agihan, Senarai Agihan) — page-scoped styles. Everything sits under .dru-dash,
  * so the shared dashboard.css (also used by the Carian pages) is untouched.
  */
 .dru-dash {
@@ -727,6 +727,113 @@
     .dru-dash.dd-pa-show .dd-title { font-size: 1.15rem; }
     .dru-dash .dd-pa-kpi { white-space: normal; }
     .dru-dash .dd-pa-declare-text p { text-align: left !important; }
+}
+
+/* ---------- Senarai Agihan (.dd-sa, senarai-agihan/index, show, form, expenses-record + the shared x-dru.pic-form / x-dru.tab, which carry their own .dru-dash wrapper so kewangan/perbelanjaan/program-show is styled too): list on top of .dd-pa, show as .dd-pa rows + declaration panel, Borang as .dd-borang section cards, FilePond + evidence list, timeline, DataTable like the Carian results ---------- */
+/* list */
+.dru-dash.dd-sa .dd-yearswitch .dd-field .form-select { min-width: 7rem; }
+.dru-dash .dd-sa-listbody { padding: 1.1rem 1.4rem 1.4rem; }
+.dru-dash .dd-sa-statuscol { min-width: 12rem; }
+.dru-dash .dd-sa-kpi { line-height: 1.6; font-size: 0.82rem; }
+.dru-dash .dd-sa-money { display: flex; align-items: center; justify-content: flex-end; gap: 0.45rem; }
+.dru-dash .dd-sa-pct { display: inline-flex; align-items: center; padding: 0.12rem 0.5rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dru-dash .dd-sa-pct--info { background: #e0f2fe; color: #0369a1; }
+.dru-dash .dd-sa-pct--ok { background: #dcfce7; color: #15803d; }
+.dru-dash .dd-sa-pct--over { background: #fee2e2; color: #b91c1c; }
+.dru-dash .dd-sa-neg { color: #b91c1c; }
+.dru-dash .dd-sa-pos { color: #15803d; }
+.dru-dash .dd-sa-pill--info { background: #e0f2fe; color: #0369a1; }
+.dru-dash .dd-sa-pill--warn { background: #fef3c7; color: #92400e; }
+.dru-dash .dd-sa-pill--bad { background: #fee2e2; color: #b91c1c; }
+.dru-dash .dd-sa-pill--na { background: #f1f5f9; color: #94a3b8; }
+/* show: declaration + signed Lampiran A upload */
+.dru-dash.dd-sa-show #declaration { width: 1.15rem !important; cursor: pointer; }
+.dru-dash.dd-sa-show #declaration:disabled { cursor: default; }
+.dru-dash.dd-sa-show .dd-pa-declare:not(.is-declared) label { cursor: pointer; }
+.dru-dash.dd-sa-show .dd-pa-declare:not(.is-declared):has(#declaration:checked) { border-color: #c7d2fe; background: #eef2ff; }
+.dru-dash .dd-sa-date:empty::before { content: "—"; color: #94a3b8; }
+.dru-dash .dd-sa-upload { margin-top: 1rem; padding: 1.1rem 1.25rem; border: 1px solid var(--dd-line); border-radius: 12px; background: #fff; }
+.dru-dash .dd-sa-upload-title { display: flex; align-items: center; gap: 0.45rem; margin: 0; font-size: 0.92rem; font-weight: 700; color: var(--dd-ink); }
+.dru-dash .dd-sa-upload-sub { margin: 0.2rem 0 0.85rem; font-size: 0.8rem; color: var(--dd-muted); }
+.dru-dash.dd-sa-show .dd-pa-declare.is-declared ~ .dd-sa-upload .dd-sa-upload-sub { display: none; }
+/* FilePond + existing files (shared by show and the Borang evidence field) */
+.dru-dash.dd-sa .filepond--root { margin-bottom: 0; font-family: inherit; }
+.dru-dash.dd-sa .filepond--panel-root { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; }
+.dru-dash.dd-sa .filepond--drop-label { color: #475569; font-size: 0.86rem; }
+.dru-dash.dd-sa .filepond--label-action { color: #1c3faa; text-decoration-color: #c7d2fe; font-weight: 600; }
+.dru-dash.dd-sa .existing-file-container { margin-top: 0.75rem; padding: 0; background: transparent; display: flex; flex-direction: column; gap: 0.5rem; }
+.dru-dash.dd-sa .existing-file-container .file-btn { position: relative; margin: 0; padding: 0.55rem 0.7rem; gap: 0.6rem; background: #fff; color: var(--dd-ink); border: 1px solid var(--dd-line); border-radius: 12px; }
+.dru-dash.dd-sa .existing-file-container .file-btn .file-action-btn { flex: none; width: 2rem; height: 2rem; margin: 0; display: grid; place-items: center; border-radius: 10px; background: #eef2ff; color: #1c3faa; }
+.dru-dash.dd-sa .existing-file-container .file-btn .file-action-btn:hover { box-shadow: none; background: #1c3faa; color: #fff; }
+.dru-dash.dd-sa .existing-file-container .file-btn .file-icon-padding { width: 1rem; height: 1rem; padding: 0; }
+.dru-dash.dd-sa .existing-file-container .file-btn .remove-btn { position: static; margin-left: auto; border-radius: 10px !important; background: #fef2f2; color: #dc2626; }
+.dru-dash.dd-sa .existing-file-container .file-btn .remove-btn:hover { background: #dc2626; color: #fff; }
+.dru-dash.dd-sa .existing-file-container .file-info-main { font-size: 0.86rem; font-weight: 600; }
+.dru-dash.dd-sa .existing-file-container .file-info-sub { font-size: 0.74rem; color: var(--dd-muted); opacity: 1; }
+.dru-dash.dd-sa .dd-sa-error { font-size: 0.8rem; font-weight: 500; color: #dc2626 !important; }
+/* Borang Agihan page: tabs card + panes */
+.dru-dash.dd-sa-tabs { padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--dd-line); padding-bottom: 0.9rem; }
+.dru-dash.dd-sa-tabs .dd-segment { display: inline-flex; flex-wrap: nowrap; max-width: 100%; }
+.dru-dash.dd-sa-tabs .dd-segment .nav-item { flex: 0 0 auto !important; }
+.dru-dash.dd-sa-tabs .dd-segment .nav-link { padding: 0.45rem 1.1rem !important; white-space: nowrap; }
+.dru-dash .dd-sa-tabcard { margin-top: 1rem; background: var(--dd-card); border-radius: var(--dd-radius); box-shadow: var(--dd-shadow); }
+.dru-dash .dd-sa-tabcard .dd-sa-tabs { border-bottom: 0; }
+.dru-dash .dd-sa-panes > .tab-pane > .dru-dash { padding-bottom: 0; }
+/* x-dru.pic-form */
+.dru-dash.dd-sa-pic { padding-bottom: 0.5rem; }
+.dru-dash.dd-sa-pic .dd-fcard:first-of-type { margin-top: 1rem; }
+.dru-dash.dd-sa-pic .dd-label { text-transform: uppercase; }
+.dru-dash.dd-sa-pic .input-group > .input-group-text.percent { min-width: 5.5rem; font-variant-numeric: tabular-nums; font-size: 0.78rem; }
+.dru-dash.dd-sa-pic .input-group > .input-group-text.percent.text-theme-9 { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+.dru-dash.dd-sa-pic .input-group > .input-group-text.percent.text-theme-6 { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+.dru-dash.dd-sa-pic .input-group > .input-group-text:not(:first-child) { border-radius: 0 10px 10px 0; }
+.dru-dash.dd-sa-pic .input-mask { font-variant-numeric: tabular-nums; font-weight: 600; }
+.dru-dash .dd-sa-members { padding: 0.75rem; }
+.dru-dash .dd-sa-memberlist { gap: 0.6rem; }
+.dru-dash .dd-sa-member { padding: 0.85rem; background: #fff; border: 1px solid var(--dd-line); border-radius: 12px; }
+.dru-dash .dd-sa-table { margin: 0; font-size: 0.86rem; }
+.dru-dash .dd-sa-thead th { padding: 0.65rem 0.8rem; background: #f8fafc; color: #475569; border-bottom: 1px solid var(--dd-line); font-weight: 700; }
+.dru-dash .dd-sa-thead--accent th { background: #eef2ff; color: #1c3faa; }
+.dru-dash .dd-sa-table td { border-color: #f1f5f9; }
+.dru-dash .dd-sa-table tfoot td { color: var(--dd-muted); background: #fff; }
+.dru-dash .dd-sa-money-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; padding: 1rem; border-radius: 12px; background: #f8fafc; border: 1px solid var(--dd-line); }
+.dru-dash .dd-sa-money-fld { display: flex; flex-direction: column; }
+.dru-dash .dd-sa-money-fld > .input-group { margin-top: auto; }
+.dru-dash .dd-sa-money-fld .dd-sa-hint { margin: -0.15rem 0 0.5rem; }
+.dru-dash .dd-sa-hint { font-style: italic; }
+.dru-dash .dd-sa-linkbtn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 0.6rem 1rem; border-radius: 10px; border: 1px dashed #1c3faa; background: #fff; color: #1c3faa; font-weight: 600; }
+.dru-dash .dd-sa-linkbtn:hover { background: #eef2ff; color: #1c3faa; }
+.dru-dash .dd-sa-history .history-justification-view-more { color: #1c3faa; font-weight: 600; font-size: 0.8rem; }
+.dru-dash .dd-sa-history .dd-sa-table td { vertical-align: middle; }
+.dru-dash .dd-sa-save { background: #e0f2fe; border: 1px solid #bae6fd; color: #0369a1; }
+.dru-dash .dd-sa-save:hover { background: #bae6fd; color: #075985; }
+.dru-dash .dd-sa-back { display: inline-flex; align-items: center; }
+/* timeline */
+.dru-dash .dd-sa-status { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; background: #eef2ff; color: #1c3faa; font-size: 0.74rem; font-weight: 700; }
+.dru-dash .dd-sa-files { display: flex; flex-direction: column; gap: 0.25rem; }
+.dru-dash .dd-sa-filelink { display: inline-flex; align-items: center; gap: 0.3rem; color: #1c3faa; font-weight: 600; text-decoration: none; }
+.dru-dash .dd-sa-filelink:hover { text-decoration: underline; }
+.dru-dash .dd-sa-when { display: flex; align-items: center; gap: 0.75rem; }
+.dru-dash .dd-sa-logbtn { display: inline-flex; align-items: center; padding: 0.3rem 0.75rem; border-radius: 999px; border: 1px solid #c7d2fe; background: #fff; color: #1c3faa; font-size: 0.78rem; font-weight: 600; }
+.dru-dash .dd-sa-logbtn:hover, .dru-dash .dd-sa-logbtn:focus-visible { background: #1c3faa; border-color: #1c3faa; color: #fff; }
+/* Rekod Perbelanjaan */
+.dru-dash.dd-sa-exp .dd-title { font-size: 1.35rem; word-break: break-word; }
+.dru-dash .dd-sa-expsummary { display: inline-grid; grid-template-columns: minmax(14rem, max-content); border-left: 4px solid #1597a5; }
+@media (max-width: 767.98px) {
+    .dru-dash .dd-sa-listbody { padding-left: 1rem; padding-right: 1rem; }
+    .dru-dash.dd-sa-tabs { padding-left: 1rem; padding-right: 1rem; }
+    .dru-dash.dd-sa-tabs .dd-segment { display: flex; width: 100%; }
+    .dru-dash.dd-sa-tabs .dd-segment .nav-item { flex: 1 1 0 !important; min-width: 0; }
+    .dru-dash.dd-sa-tabs .dd-segment .nav-link { padding-left: 0.4rem !important; padding-right: 0.4rem !important; overflow: hidden; text-overflow: ellipsis; }
+    .dru-dash.dd-sa-pic .grid.columns-2 { grid-template-columns: minmax(0, 1fr) !important; }
+    .dru-dash.dd-sa-pic .grid.columns-2 > .g-col-1 { grid-column: 1 / -1 !important; }
+    .dru-dash .dd-sa-money-grid { grid-template-columns: minmax(0, 1fr); padding: 0.85rem; }
+    .dru-dash .dd-sa-expsummary { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .dru-dash.dd-sa-exp .dd-title { font-size: 1.15rem; }
+    /* the show page's Hantar bar: pinned like the Borang bar (body overflow-x:hidden stops sticky on phones) */
+    .dru-dash.dd-sa-show:has(> .dd-actionbar) { padding-bottom: 6rem; }
+    .dru-dash.dd-sa-show > .dd-actionbar { position: fixed; left: 0.75rem; right: 0.75rem; bottom: 0.5rem; margin: 0; }
+    .dru-dash .dd-sa-when { flex-wrap: wrap; gap: 0.4rem; }
 }
 
 /* ---------- Keseluruhan (.dd-kes): grouped tables per plan, on top of the .dd-ca styles ---------- */

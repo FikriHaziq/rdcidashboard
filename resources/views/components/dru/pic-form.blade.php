@@ -1,441 +1,410 @@
+{{-- Borang Agihan / laporan PIC (also used by kewangan/perbelanjaan/program-show). Styled from dru-dashboard.css ("Senarai Agihan", .dd-sa + the .dd-borang inputs):
+     the wrapper carries .dru-dash so it is styled wherever it is used. Same fields in the same DOM order; form ids/names/values, .percent siblings,
+     table ids and footer classes, the FilePond input, .existing-file-container/.file-btn, the history wrappers and every @if are unchanged. --}}
+<div class="dru-dash dd-borang dd-sa dd-sa-pic">
 <form id="form_1" action="{{ route('dana-ru.senarai-agihan.kpi-update', $plan_form->id) }}" method="post">
 @csrf
-    <div class="row gap-y-6 mt-5 justify-content-center">
-        <div class="intro-y col-12 col-xl-8">
-            <div class="intro-y p-5">
-                <div class="grid columns-12 gap-6 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="mrun">PROGRAM UTAMA</label>
-                    </div>
-                    <input type="hidden" name="plan_form_id" value="{{ $plan_form->id ?? '' }}">
-                    <div class="g-col-9">
-                        <select id="mrun" name="mrun" class="form-select @error('mrun') border-theme-6 @enderror" disabled onchange="getProjectList()">
-                            <option value="">--Sila pilih--</option>
-                            @foreach (getMrunList() as $mrun)
-                                <option value="{{ $mrun->id }}" @if((old('mrun') ?? ($plan_form->mrun ?? '')) == $mrun->id) selected @endif>{{ $mrun->code }} - {{ $mrun->description_1 }}</option>
-                            @endforeach
-                        </select>
-                        @error('mrun')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                    </div>
+    <section class="dd-fcard dd-sa-card">
+        <header class="dd-fcard-head">
+            <span class="dd-fcard-num">1</span>
+            <div>
+                <h3 class="dd-fcard-title">Program &amp; Skop</h3>
+                <p class="dd-fcard-sub">Program utama dan skop perbelanjaan agihan ini.</p>
+            </div>
+        </header>
+        <div class="dd-fcard-body dd-fgrid">
+            <div class="dd-fld">
+                <label for="mrun" class="dd-label">PROGRAM UTAMA</label>
+                <input type="hidden" name="plan_form_id" value="{{ $plan_form->id ?? '' }}">
+                <select id="mrun" name="mrun" class="form-select @error('mrun') border-theme-6 @enderror" disabled onchange="getProjectList()">
+                    <option value="">--Sila pilih--</option>
+                    @foreach (getMrunList() as $mrun)
+                        <option value="{{ $mrun->id }}" @if((old('mrun') ?? ($plan_form->mrun ?? '')) == $mrun->id) selected @endif>{{ $mrun->code }} - {{ $mrun->description_1 }}</option>
+                    @endforeach
+                </select>
+                @error('mrun')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+            </div>
+            <div class="dd-fld">
+                <label for="bpki, #project" class="dd-label">SKOP PERBELANJAAN</label>
+                <select id="bpki" name="bpki" class="form-select @error('bpki') border-theme-6 @enderror" disabled onchange="getProjectList()">
+                    <option value="">--Sila pilih--</option>
+                    @foreach (getBpkiList() as $bpki)
+                        <option value="{{ $bpki->id }}" @if((old('bpki') ?? ($plan_form->bpki ?? '')) == $bpki->id) selected @endif>{{ $bpki->code }} - {{ $bpki->description_1 }}</option>
+                    @endforeach
+                </select>
+                @error('bpki')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+            </div>
+        </div>
+    </section>
+    <section class="dd-fcard dd-sa-card">
+        <header class="dd-fcard-head">
+            <span class="dd-fcard-num">2</span>
+            <div>
+                <h3 class="dd-fcard-title">Pegawai</h3>
+                <p class="dd-fcard-sub">Ketua program dan pegawai bertanggungjawab.</p>
+            </div>
+        </header>
+        <div class="dd-fcard-body dd-fgrid">
+            <div class="dd-fld dd-fld--full">
+                <label for="kp_name" class="dd-label">KETUA PROGRAM</label>
+                <div class="input-group mb-2 @error('kp_name') border-theme-6 @enderror">
+                    <div class="input-group-text">NAMA</div> <input id="kp_name" name="kp_name" type="text" value="{{ old('kp_name') ?? ($plan_form->pic->name ?? '') }}" class="form-control @error('kp_name') border-theme-6 @enderror" readonly placeholder="NAMA KETUA PROGRAM" aria-describedby="kp_name">
                 </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="bpki, #project">SKOP PERBELANJAAN</label>
-                    </div>
-                    <div class="g-col-9">
-                        <select id="bpki" name="bpki" class="form-select @error('bpki') border-theme-6 @enderror" disabled onchange="getProjectList()">
-                            <option value="">--Sila pilih--</option>
-                            @foreach (getBpkiList() as $bpki)
-                                <option value="{{ $bpki->id }}" @if((old('bpki') ?? ($plan_form->bpki ?? '')) == $bpki->id) selected @endif>{{ $bpki->code }} - {{ $bpki->description_1 }}</option>
-                            @endforeach
-                        </select>
-                        @error('bpki')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="kp_name">KETUA PROGRAM</label>
-                    </div>
-                    <div class="g-col-9">
-                        <div class="input-group mb-2 @error('kp_name') border-theme-6 @enderror">
-                            <div class="input-group-text">NAMA</div> <input id="kp_name" name="kp_name" type="text" value="{{ old('kp_name') ?? ($plan_form->pic->name ?? '') }}" class="form-control @error('kp_name') border-theme-6 @enderror" readonly placeholder="NAMA KETUA PROGRAM" aria-describedby="kp_name">
+                @error('kp_name')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+                <div class="grid columns-2 gap-3">
+                    <div class="g-col-1">
+                        <div class="input-group">
+                            <div class="input-group-text">EMEL</div> <input id="kp_email" name="kp_email" type="text" value="{{ old('kp_email') ?? ($plan_form->pic->email ?? '')  }}" class="form-control @error('kp_email') border-theme-6 @enderror" readonly placeholder="EMEL KETUA PROGRAM" aria-describedby="kp_email">
                         </div>
-                        @error('kp_name')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                        <div class="grid columns-2 gap-3">
-                            <div class="g-col-1">
-                                <div class="input-group">
-                                    <div class="input-group-text">EMEL</div> <input id="kp_email" name="kp_email" type="text" value="{{ old('kp_email') ?? ($plan_form->pic->email ?? '')  }}" class="form-control @error('kp_email') border-theme-6 @enderror" readonly placeholder="EMEL KETUA PROGRAM" aria-describedby="kp_email">
-                                </div>
-                                @error('kp_email')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                            </div>
-                            <div class="g-col-1">
-                                <div class="input-group">
-                                    <div class="input-group-text">IC</div> <input id="kp_ic" name="kp_ic" type="text" value="{{ old('kp_ic')?? ($plan_form->pic->nric ?? '') }}" class="form-control @error('kp_ic') border-theme-6 @enderror" readonly placeholder="NO. IC KETUA PROGRAM" aria-describedby="kp_ic">
-                                </div>
-                                @error('kp_ic')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                            </div>
+                        @error('kp_email')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="g-col-1">
+                        <div class="input-group">
+                            <div class="input-group-text">IC</div> <input id="kp_ic" name="kp_ic" type="text" value="{{ old('kp_ic')?? ($plan_form->pic->nric ?? '') }}" class="form-control @error('kp_ic') border-theme-6 @enderror" readonly placeholder="NO. IC KETUA PROGRAM" aria-describedby="kp_ic">
                         </div>
+                        @error('kp_ic')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
                     </div>
                 </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="horizontal-form-1">PEGAWAI BERTANGGUNGJAWAB</label>
-                    </div>
-                    <div class="g-col-9">
-                        <div class="d-flex flex-column justify-content-center flex-1 border-2 border-dotted rounded-2 bg-theme-14 mx-5 p-5">
-                            <div class="intro-y d-flex flex-column">
-                                @foreach ($plan_form->members as $member)
-                                    <div class="bg-white rounded-2 grid columns-12 gap-5 p-5 mb-5 w-full">
-                                        <div class="g-col-12">
-                                            <div class="input-group mb-2">
-                                                <div class="input-group-text">NAMA</div> <input name="pb_name[]" type="text" value="{{ $member->name }}" class="form-control" readonly placeholder="NAMA PEGAWAI" aria-describedby="pb_name">
+            </div>
+            <div class="dd-fld dd-fld--full">
+                <label for="horizontal-form-1" class="dd-label">PEGAWAI BERTANGGUNGJAWAB</label>
+                <div class="dd-members dd-sa-members">
+                    <div class="d-flex flex-column dd-sa-memberlist">
+                        @foreach ($plan_form->members as $member)
+                            <div class="dd-sa-member grid columns-12 gap-3">
+                                <div class="g-col-12">
+                                    <div class="input-group mb-2">
+                                        <div class="input-group-text">NAMA</div> <input name="pb_name[]" type="text" value="{{ $member->name }}" class="form-control" readonly placeholder="NAMA PEGAWAI" aria-describedby="pb_name">
+                                    </div>
+                                    <div class="grid columns-2 gap-3">
+                                        <div class="g-col-1">
+                                            <div class="input-group">
+                                                <div class="input-group-text">EMEL</div> <input name="pb_email[]" type="text" value="{{ $member->email }}" class="form-control" readonly placeholder="EMEL PEGAWAI" aria-describedby="pb_email">
                                             </div>
-                                            <div class="grid columns-2 gap-3">
-                                                <div class="g-col-1">
-                                                    <div class="input-group">
-                                                        <div class="input-group-text">EMEL</div> <input name="pb_email[]" type="text" value="{{ $member->email }}" class="form-control" readonly placeholder="EMEL PEGAWAI" aria-describedby="pb_email">
-                                                    </div>
-                                                </div>
-                                                <div class="g-col-1">
-                                                    <div class="input-group">
-                                                        <div class="input-group-text">IC</div> <input name="pb_ic[]" type="text" value="{{ $member->nric }}" class="form-control" readonly placeholder="NO. IC PEGAWAI" aria-describedby="pb_ic">
-                                                    </div>
-                                                </div>
+                                        </div>
+                                        <div class="g-col-1">
+                                            <div class="input-group">
+                                                <div class="input-group-text">IC</div> <input name="pb_ic[]" type="text" value="{{ $member->nric }}" class="form-control" readonly placeholder="NO. IC PEGAWAI" aria-describedby="pb_ic">
                                             </div>
                                         </div>
                                     </div>
-                                @endforeach
-                            </div>
-                        </div>
-                        {{-- <div class="input-group mb-2">
-                            <div class="input-group-text">NAMA</div> <input id="pb_name" name="pb_name" type="text" value="{{ old('pb_name') ?? ($plan_form->member->name ?? '') }}" class="form-control @error('pb_name') border-theme-6 @enderror" readonly placeholder="NAMA PEGAWAI" aria-describedby="pb_name">
-                        </div>
-                        @error('pb_name')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                        <div class="grid columns-2 gap-3">
-                            <div class="g-col-1">
-                                <div class="input-group">
-                                    <div class="input-group-text">EMEL</div> <input id="pb_email" name="pb_email" type="text" value="{{ old('pb_email') ?? ($plan_form->member->email ?? '') }}" class="form-control @error('pb_email') border-theme-6 @enderror" readonly placeholder="EMEL PEGAWAI" aria-describedby="pb_email">
                                 </div>
-                                @error('pb_email')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
                             </div>
-                            <div class="g-col-1">
-                                <div class="input-group">
-                                    <div class="input-group-text">IC</div> <input id="pb_ic" name="pb_ic" type="text" value="{{ old('pb_ic') ?? ($plan_form->member->nric ?? '') }}" class="form-control @error('pb_ic') border-theme-6 @enderror" readonly placeholder="NO. IC PEGAWAI" aria-describedby="pb_ic">
-                                </div>
-                                @error('pb_ic')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                            </div>
-                        </div> --}}
+                        @endforeach
                     </div>
                 </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="ptj">PTJ PIC</label>
-                    </div>
-                    <div class="g-col-9">
-                        <select id="ptj" name="ptj" class="form-select @error('ptj') border-theme-6 @enderror" onchange="getChargeline($(this).val(),'ptj')" disabled>
-                            <option value="">--Sila pilih--</option>
-                            @foreach (getFaculty2(true) as $faculty)
-                                <option value="{{ $faculty->id }}_{{ $faculty->original_code }}" @if((old('ptj') ?? ($plan_form->ptjInputData ?? '')) == ($faculty->id.'_'.$faculty->original_code)) selected @endif>{{ $faculty->parameter_name }} - {{ $faculty->description_1 }}</option>
-                            @endforeach
-                        </select>
-                        @error('ptj')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                    </div>
+                {{-- <div class="input-group mb-2">
+                    <div class="input-group-text">NAMA</div> <input id="pb_name" name="pb_name" type="text" value="{{ old('pb_name') ?? ($plan_form->member->name ?? '') }}" class="form-control @error('pb_name') border-theme-6 @enderror" readonly placeholder="NAMA PEGAWAI" aria-describedby="pb_name">
                 </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="project">JENIS AGIHAN</label>
-                    </div>
-                    <div class="g-col-9">
-                        <select id="project" class="@error('project') border-theme-6 @enderror" name="project" placeholder="JENIS AGIHAN" disabled autocomplete="off">
-                        </select>
-                        @error('project')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="cl_sub">CHARGELINE</label>
-                    </div>
-                    <div class="g-col-9">
+                @error('pb_name')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+                <div class="grid columns-2 gap-3">
+                    <div class="g-col-1">
                         <div class="input-group">
-                            <div class="input-group-text">Q.</div> 
-                            <input id="cl_ptj" name="cl_ptj" type="text" readonly class="form-control" aria-describedby="cl_ptj">
-                            <div class="input-group-text">.</div> 
-                            <input id="cl_pro" name="cl_pro" type="text" readonly class="form-control" aria-describedby="cl_pro">
-                            <div class="input-group-text">.</div> 
-                            <input id="cl_sub" name="cl_sub" type="text" readonly class="form-control" aria-describedby="cl_sub">
+                            <div class="input-group-text">EMEL</div> <input id="pb_email" name="pb_email" type="text" value="{{ old('pb_email') ?? ($plan_form->member->email ?? '') }}" class="form-control @error('pb_email') border-theme-6 @enderror" readonly placeholder="EMEL PEGAWAI" aria-describedby="pb_email">
                         </div>
+                        @error('pb_email')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
                     </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="main_dist">ASAS AGIHAN</label>
-                    </div>
-                    <div class="g-col-9">
-                        <div class="intro-y overflow-x-auto">
-                            <table id="main_dist" class="table table-bordered">
-                                <thead class="table-dark border-b-0">
-                                    <tr>
-                                        <th class="text-nowrap w-50">ITEM</th>
-                                        <th class="text-nowrap">BIL</th>
-                                        <th class="text-nowrap">AMAUN (RM)</th>
-                                        <th class="text-nowrap">JUMLAH</th>
-                                        <th class="text-nowrap"></th>
-                                    </tr>
-                                </thead>
-                                <tbody class="bg-white">
-                                </tbody>
-                                <tfoot class="bg-white">
-                                    <tr class="main_dist-footer-add-button intro-x text-center">
-                                        <td colspan="5">
-                                            No Record
-                                        </td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="kpi">KPI</label>
-                    </div>
-                    <div class="g-col-9">
-                        <div class="intro-y overflow-x-auto">
-                            <table id="kpi" class="table table-bordered">
-                                <thead class="table-dark border-b-0">
-                                    <tr>
-                                        <th class="text-nowrap">ITEM</th>
-                                        <th class="text-nowrap">BIL</th>
-                                        <th class="text-nowrap">AMAUN (RM)</th>
-                                        <th class="text-nowrap">TOTAL</th>
-                                        <th class="text-nowrap"></th>
-                                    </tr>
-                                </thead>
-                                <tbody class="bg-white">
-                                </tbody>
-                                <tfoot class="bg-white">
-                                    <tr class="kpi-footer-add-button intro-x text-center">
-                                        <td colspan="5">
-                                            No Record
-                                        </td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="total_dist">JUMLAH KESELURUHAN AGIHAN</label>
-                    </div>
-                    <div class="g-col-9">
+                    <div class="g-col-1">
                         <div class="input-group">
-                            <div class="input-group-text">RM</div> <input id="total_dist" name="total_dist" type="text" class="form-control input-mask" readonly data-inputmask="'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0'">
+                            <div class="input-group-text">IC</div> <input id="pb_ic" name="pb_ic" type="text" value="{{ old('pb_ic') ?? ($plan_form->member->nric ?? '') }}" class="form-control @error('pb_ic') border-theme-6 @enderror" readonly placeholder="NO. IC PEGAWAI" aria-describedby="pb_ic">
                         </div>
+                        @error('pb_ic')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+                    </div>
+                </div> --}}
+            </div>
+        </div>
+    </section>
+    <section class="dd-fcard dd-sa-card">
+        <header class="dd-fcard-head">
+            <span class="dd-fcard-num">3</span>
+            <div>
+                <h3 class="dd-fcard-title">Maklumat Agihan</h3>
+                <p class="dd-fcard-sub">PTJ, jenis agihan, chargeline, asas agihan dan KPI yang diluluskan.</p>
+            </div>
+        </header>
+        <div class="dd-fcard-body dd-fgrid">
+            <div class="dd-fld">
+                <label for="ptj" class="dd-label">PTJ PIC</label>
+                <select id="ptj" name="ptj" class="form-select @error('ptj') border-theme-6 @enderror" onchange="getChargeline($(this).val(),'ptj')" disabled>
+                    <option value="">--Sila pilih--</option>
+                    @foreach (getFaculty2(true) as $faculty)
+                        <option value="{{ $faculty->id }}_{{ $faculty->original_code }}" @if((old('ptj') ?? ($plan_form->ptjInputData ?? '')) == ($faculty->id.'_'.$faculty->original_code)) selected @endif>{{ $faculty->parameter_name }} - {{ $faculty->description_1 }}</option>
+                    @endforeach
+                </select>
+                @error('ptj')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+            </div>
+            <div class="dd-fld">
+                <label for="project" class="dd-label">JENIS AGIHAN</label>
+                <select id="project" class="@error('project') border-theme-6 @enderror" name="project" placeholder="JENIS AGIHAN" disabled autocomplete="off">
+                </select>
+                @error('project')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+            </div>
+            <div class="dd-fld dd-fld--full">
+                <label for="cl_sub" class="dd-label">CHARGELINE</label>
+                <div class="input-group">
+                    <div class="input-group-text">Q.</div> 
+                    <input id="cl_ptj" name="cl_ptj" type="text" readonly class="form-control" aria-describedby="cl_ptj">
+                    <div class="input-group-text">.</div> 
+                    <input id="cl_pro" name="cl_pro" type="text" readonly class="form-control" aria-describedby="cl_pro">
+                    <div class="input-group-text">.</div> 
+                    <input id="cl_sub" name="cl_sub" type="text" readonly class="form-control" aria-describedby="cl_sub">
+                </div>
+            </div>
+            <div class="dd-fld dd-fld--full">
+                <label for="main_dist" class="dd-label">ASAS AGIHAN</label>
+                <div class="dd-table-wrap overflow-x-auto">
+                    <table id="main_dist" class="table dd-sa-table">
+                        <thead class="dd-sa-thead">
+                            <tr>
+                                <th class="text-nowrap w-50">ITEM</th>
+                                <th class="text-nowrap">BIL</th>
+                                <th class="text-nowrap">AMAUN (RM)</th>
+                                <th class="text-nowrap">JUMLAH</th>
+                                <th class="text-nowrap"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                        <tfoot>
+                            <tr class="main_dist-footer-add-button intro-x text-center">
+                                <td colspan="5">
+                                    No Record
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            <div class="dd-fld dd-fld--full">
+                <label for="kpi" class="dd-label">KPI</label>
+                <div class="dd-table-wrap overflow-x-auto">
+                    <table id="kpi" class="table dd-sa-table">
+                        <thead class="dd-sa-thead">
+                            <tr>
+                                <th class="text-nowrap">ITEM</th>
+                                <th class="text-nowrap">BIL</th>
+                                <th class="text-nowrap">AMAUN (RM)</th>
+                                <th class="text-nowrap">TOTAL</th>
+                                <th class="text-nowrap"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                        <tfoot>
+                            <tr class="kpi-footer-add-button intro-x text-center">
+                                <td colspan="5">
+                                    No Record
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            <div class="dd-fld dd-fld--full dd-total">
+                <label for="total_dist" class="dd-label">JUMLAH KESELURUHAN AGIHAN</label>
+                <div class="input-group">
+                    <div class="input-group-text">RM</div> <input id="total_dist" name="total_dist" type="text" class="form-control input-mask" readonly data-inputmask="'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0'">
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="dd-fcard dd-sa-card">
+        <header class="dd-fcard-head">
+            <span class="dd-fcard-num">4</span>
+            <div>
+                <h3 class="dd-fcard-title">Laporan Perbelanjaan</h3>
+                <p class="dd-fcard-sub">Pilih penggal, isi output, outcome, KPI yang dicapai dan bukti perbelanjaan.</p>
+            </div>
+        </header>
+        <div class="dd-fcard-body dd-fgrid">
+            <div class="dd-fld dd-fld--full">
+                <label for="mrun" class="dd-label">PENGGAL</label>
+                <select id="term" name="term" class="form-select @error('term') border-theme-6 @enderror" @if(!$edit) disabled @endif>
+                    <option value="">--Sila pilih--</option>
+                    @foreach ($plan->terms as $term)
+                        <option value="{{ $term->term }}" @if(((old('term') ?? ($plan_form->pic_submission_term ?? '')) == $term->term) && $term->active == 'Y') selected @endif @if ($term->active == 'N') disabled @endif>{{ $term->label }}</option>
+                    @endforeach
+                </select>
+                @error('term')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+            </div>
+            <div class="dd-fld">
+                <label for="output" class="dd-label">OUTPUT/IMPACT PROGRAM/PROJECT</label>
+                <textarea class="form-control @error('output') border-theme-6 @enderror" @if(!$edit) readonly @endif name="output" id="output" cols="30" rows="10" placeholder="OUTPUT/IMPACT PROGRAM/PROJECT">{{ old('output') ?? ($plan_form->output ?? '')  }}</textarea>
+                @error('output')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+            </div>
+            <div class="dd-fld">
+                <label for="outcome" class="dd-label">OUTCOME PROGRAM/PROJECT</label>
+                <textarea class="form-control @error('outcome') border-theme-6 @enderror" @if(!$edit) readonly @endif name="outcome" id="outcome" cols="30" rows="10" placeholder="OUTCOME PROGRAM/PROJECT">{{ old('outcome') ?? ($plan_form->outcome ?? '')  }}</textarea>
+                @error('outcome')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+            </div>
+            <div class="dd-fld dd-fld--full">
+                <label for="mykpi" class="dd-label">KPI YANG TELAH DICAPAI</label>
+                <div class="dd-table-wrap overflow-x-auto">
+                    <table id="mykpi" class="table dd-sa-table">
+                        <thead class="dd-sa-thead dd-sa-thead--accent">
+                            <tr>
+                                <th class="text-nowrap">ITEM</th>
+                                <th class="text-nowrap">BIL</th>
+                                <th class="text-nowrap">AMAUN (RM)</th>
+                                <th class="text-nowrap">TOTAL</th>
+                                <th class="text-nowrap"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                        <tfoot>
+                            <tr class="mykpi-footer-add-button intro-x text-center">
+                                <td colspan="5">
+                                    @if($edit)<button type="button" class="btn btn-outline-primary btn-sm me-1 mb-2" onclick="manageKpiItem('mykpi', 'add')"><i data-feather="plus" class="w-6 h-6 me-1"></i> Tambah</button>
+                                    @else No Record
+                                    @endif
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                @error('mykpi')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+            </div>
+            <div class="dd-fld--full dd-sa-money-grid">
+                <div class="dd-fld dd-sa-money-fld">
+                    <label for="total_fund" class="dd-label">JUMLAH KESELURUHAN AGIHAN</label>
+                    <div class="input-group">
+                        <div class="input-group-text">RM</div> <input id="total_fund" name="total_fund" type="text" class="form-control input-mask" readonly data-inputmask="'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0'">
                     </div>
                 </div>
-                <div class="grid columns-12 gap-6 pb-2 mt-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="mrun">PENGGAL</label>
-                    </div>
-                    <div class="g-col-9">
-                        <select id="term" name="term" class="form-select @error('term') border-theme-6 @enderror" @if(!$edit) disabled @endif>
-                            <option value="">--Sila pilih--</option>
-                            @foreach ($plan->terms as $term)
-                                <option value="{{ $term->term }}" @if(((old('term') ?? ($plan_form->pic_submission_term ?? '')) == $term->term) && $term->active == 'Y') selected @endif @if ($term->active == 'N') disabled @endif>{{ $term->label }}</option>
-                            @endforeach
-                        </select>
-                        @error('term')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+                <div class="dd-fld dd-sa-money-fld">
+                    <label for="total_expenses" class="dd-label">JUMLAH KESELURUHAN PERBELANJAAN</label>
+                    <div class="input-group">
+                        <div class="input-group-text">RM</div> <input id="total_expenses" name="total_expenses" type="text" class="form-control input-mask text-theme-10" readonly data-inputmask="'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0'">
+                        <div class="input-group-text percent">%</div>
                     </div>
                 </div>
-                <div class="grid columns-12 gap-6 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="output">OUTPUT/IMPACT PROGRAM/PROJECT</label>
-                    </div>
-                    <div class="g-col-9">
-                        <textarea class="form-control @error('output') border-theme-6 @enderror" @if(!$edit) readonly @endif name="output" id="output" cols="30" rows="10" placeholder="OUTPUT/IMPACT PROGRAM/PROJECT">{{ old('output') ?? ($plan_form->output ?? '')  }}</textarea>
-                        @error('output')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="outcome">OUTCOME PROGRAM/PROJECT</label>
-                    </div>
-                    <div class="g-col-9">
-                        <textarea class="form-control @error('outcome') border-theme-6 @enderror" @if(!$edit) readonly @endif name="outcome" id="outcome" cols="30" rows="10" placeholder="OUTCOME PROGRAM/PROJECT">{{ old('outcome') ?? ($plan_form->outcome ?? '')  }}</textarea>
-                        @error('outcome')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+                <div class="dd-fld dd-sa-money-fld">
+                    <label for="commitment" class="dd-label">KOMITMEN</label>
+                    <p class="dd-help dd-sa-hint">*Adakah baki dana mempunyai komitmen? Jika ya, sila isi ruang ini.</p>
+                    <div class="input-group">
+                        <div class="input-group-text">RM</div> <input id="commitment" name="commitment" value="{{ old('commitment') ?? $plan_form->commitment }}" oninput="calculate('mykpi')" type="text" class="form-control input-mask text-theme-2" @if(!$edit) readonly @endif data-inputmask="'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0'">
+                        <div class="input-group-text percent">%</div>
                     </div>
                 </div>
-                <div class="grid columns-12 gap-6 mt-3 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="mykpi">KPI YANG TELAH DICAPAI</label>
-                    </div>
-                    <div class="g-col-9">
-                        <div class="intro-y overflow-x-auto">
-                            <table id="mykpi" class="table table-bordered">
-                                <thead class="table-primary border-b-0">
-                                    <tr>
-                                        <th class="text-nowrap">ITEM</th>
-                                        <th class="text-nowrap">BIL</th>
-                                        <th class="text-nowrap">AMAUN (RM)</th>
-                                        <th class="text-nowrap">TOTAL</th>
-                                        <th class="text-nowrap"></th>
-                                    </tr>
-                                </thead>
-                                <tbody class="bg-white">
-                                </tbody>
-                                <tfoot class="bg-white">
-                                    <tr class="mykpi-footer-add-button intro-x text-center">
-                                        <td colspan="5">
-                                            @if($edit)<button class="btn btn-outline-primary btn-sm me-1 mb-2" onclick="manageKpiItem('mykpi', 'add')"><i data-feather="plus" class="w-6 h-6 me-1"></i> Tambah</button>
-                                            @else No Record
-                                            @endif
-                                        </td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                        @error('mykpi')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+                <div class="dd-fld dd-sa-money-fld">
+                    <label for="balance" class="dd-label">BAKI AGIHAN</label>
+                    <div class="input-group">
+                        <div class="input-group-text">RM</div> <input id="balance" name="balance" type="text" class="form-control input-mask" readonly data-inputmask="'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0'">
+                        <div class="input-group-text percent">%</div>
                     </div>
                 </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="total_fund">JUMLAH KESELURUHAN AGIHAN</label>
-                    </div>
-                    <div class="g-col-9">
-                        <div class="input-group">
-                            <div class="input-group-text">RM</div> <input id="total_fund" name="total_fund" type="text" class="form-control input-mask" readonly data-inputmask="'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0'">
-                        </div>
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="total_expenses" class="text-end">JUMLAH KESELURUHAN PERBELANJAAN</label>
-                    </div>
-                    <div class="g-col-9">
-                        <div class="input-group">
-                            <div class="input-group-text">RM</div> <input id="total_expenses" name="total_expenses" type="text" class="form-control input-mask text-theme-10" readonly data-inputmask="'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0'">
-                            <div class="input-group-text percent">%</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="commitment" class="text-end">KOMITMEN</label>
-                    </div>
-                    <div class="g-col-9">
-                        <p class="text-theme-1 "><i>*Adakah baki dana mempunyai komitmen? Jika ya, sila isi ruang ini.</i></p>
-                        <div class="input-group">
-                            <div class="input-group-text">RM</div> <input id="commitment" name="commitment" value="{{ old('commitment') ?? $plan_form->commitment }}" oninput="calculate('mykpi')" type="text" class="form-control input-mask text-theme-2" @if(!$edit) readonly @endif data-inputmask="'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0'">
-                            <div class="input-group-text percent">%</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="balance">BAKI AGIHAN</label>
-                    </div>
-                    <div class="g-col-9">
-                        <div class="input-group">
-                            <div class="input-group-text">RM</div> <input id="balance" name="balance" type="text" class="form-control input-mask" readonly data-inputmask="'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0'">
-                            <div class="input-group-text percent">%</div>
-                        </div>
-                    </div>
-                </div>
-                @if($expenses > 0)
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                    </div>
-                    <div class="g-col-9 justify-content-end">
-                        <a href="{{ route('dana-ru.senarai-agihan.expenses-record', $plan_form->id) }}" class="btn btn-sm btn-dark w-full" target="_blank"><i class="p-1" data-feather="eye"></i> Rekod Perbelanjaan </a>
-                    </div>
-                </div>
-                @endif
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="justification">JUSTIFIKASI PERBELANJAAN BELUM CAPAI 100%</label>
-                    </div>
-                    <div class="g-col-9">
-                        <textarea class="form-control @error('justification') border-theme-6 @enderror" @if(!$edit) readonly @endif name="justification" id="justification" cols="30" rows="10" placeholder="Justifikasi perbelanjaan">{{ old('justification') ?? ($plan_form->pic_justification ?? '')  }}</textarea>
-                        @error('justification')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                    </div>
-                </div>
-                <div class="grid columns-12 gap-6 mt-2 pb-2">
-                    <div class="g-col-3 d-flex align-items-center justify-content-end">
-                        <label for="file_upload">BUKTI PERBELANJAAN</label>
-                    </div>
-                    <div class="g-col-9">
-                        @if($edit)
-                        <input class="filepond" name="file_upload[]" id="file_upload" type="file" multiple />
-                        @error('file_upload')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                        @endif
-                        @if($plan_form->pic_evidences)
-                        <div class="existing-file-container">
-                            @foreach ($plan_form->pic_evidences as $evidence)
-                            @php
-                                $media = $evidence->getFirstMedia('druDataAttachment');
-                            @endphp
-                            @if($media)
-                            <div class="file-btn">
-                                <input type="hidden" name="existing_files[]" value="{{ $evidence->id }}">
-                                <a href="{{ route('dana-ru.cadangan-agihan.file.download', $evidence->id) }}" class="file-action-btn"><i class="file-icon-padding" data-feather="download"></i></a>
-                                <div class="file-info">
-                                    <span class="file-info-main">{{ $media->file_name }}</span>
-                                    <span class="file-info-sub">{{ number_format(($media->size/1000000), 2, '.', ',') ?? 0 }} MB</span>
-                                </div>
-                                @if($edit)<button type="button" onclick="deleteExistingFile($(this))" class="file-action-btn remove-btn"><i class="file-icon-padding" data-feather="x"></i></button>@endif
-                            </div>
-                            @endif
-                            @endforeach
-                        </div>
-                        @endif
-                    </div>
-                </div>
-                <hr class="mt-3">
-                @if (count($histories) > 0)
-                <div class="mt-4 pb-2">
-                    <div class="d-flex flex-column justify-content-center flex-1 border-2 border-dotted rounded-2 bg-theme-14 mx-5 p-5">
-                        <h4 class="fs-lg fw-bold mb-4">HISTORY</h4>
-                        <div class="intro-y overflow-x-auto">
-                            <table class="table table-bordered">
-                                <thead class="table-light border-b-0">
-                                    <tr class="text-center">
-                                        <th class="text-nowrap">PENGGAL</th>
-                                        <th class="text-nowrap">KPI</th>
-                                        <th class="text-nowrap">AMAUN (RM)</th>
-                                        <th class="text-nowrap">JUMLAH (RM)</th>
-                                        <th class="text-nowrap">KOMITMEN (RM)</th>
-                                        <th class="text-nowrap">BAKI (RM)</th>
-                                        <th class="text-nowrap">JUSTIFIKASI</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="bg-white">
-                                </tbody>
-                                <tfoot class="bg-white">
-                                    @foreach ($histories as $j=>$history)
-                                        @foreach ($history->kpi_name as $i=>$kpi_name)
-                                        <tr class="intro-x text-center">
-                                        @if ($i == 0)
-                                        <td rowspan="{{ count($history->kpi_name) }}">{{ $history->term }}</td>
-                                        @endif
-                                        <td>{{ $kpi_name }}</td>
-                                        <td>{{ number_format($history->kpi_amount[$i], 2) }}</td>
-                                        @if ($i == 0)
-                                        <td rowspan="{{ count($history->kpi_name) }}">{{ number_format($history->kpi_total_amount, 2) }}</td>
-                                        <td rowspan="{{ count($history->kpi_name) }}">{{ number_format($history->commitment, 2) }}</td>
-                                        <td rowspan="{{ count($history->kpi_name) }}">{{ number_format($history->balance, 2) }}</td>
-                                        <td rowspan="{{ count($history->kpi_name) }}">
-                                            <div class="history-justification-wrapper">
-                                                <div class="history-justification-text">
-                                                    {{ $history->justification }}
-                                                </div>
-                                                <button type="button" class="btn btn-link p-0 history-justification-view-more" data-bs-toggle="modal" data-bs-target="#justification_{{ $j }}_{{ $i }}">View More</button>
-                                            </div>
-                                        </td>
-                                        <x-modal modal-id="justification_{{ $j }}_{{ $i }}" title="Justifikasi ({{ $history->term }})" :footerFlag="false">
-                                            {{ $history->justification }}
-                                        </x-modal>
-                                        @endif
-                                        </tr>
-                                        @endforeach
-                                    @endforeach
-                                </tfoot>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-                @endif
+            </div>
+            @if($expenses > 0)
+            <div class="dd-fld dd-fld--full dd-sa-explink">
+                <a href="{{ route('dana-ru.senarai-agihan.expenses-record', $plan_form->id) }}" class="btn dd-sa-linkbtn" target="_blank"><i data-feather="list" class="w-4 h-4 me-2"></i> Lihat Rekod Perbelanjaan <i data-feather="external-link" class="w-4 h-4 ms-2"></i></a>
+            </div>
+            @endif
+            <div class="dd-fld dd-fld--full">
+                <label for="justification" class="dd-label">JUSTIFIKASI PERBELANJAAN BELUM CAPAI 100%</label>
+                <textarea class="form-control @error('justification') border-theme-6 @enderror" @if(!$edit) readonly @endif name="justification" id="justification" cols="30" rows="10" placeholder="Justifikasi perbelanjaan">{{ old('justification') ?? ($plan_form->pic_justification ?? '')  }}</textarea>
+                @error('justification')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+            </div>
+            <div class="dd-fld dd-fld--full dd-sa-evidence">
+                <label for="file_upload" class="dd-label">BUKTI PERBELANJAAN</label>
                 @if($edit)
-                <div class="mt-5 d-flex justify-content-end">
-                    <a href="{{ route('dana-ru.senarai-agihan.index', $year) }}" class="btn btn-light me-3">Batal</a>
-                    @if(in_array($plan_form->pic_submission_status, [null, 7]))<button type="submit" name="submit_btn" form="form_1" value="7" class="btn btn-info text-white me-3">Simpan</button>@endif
-                    <button type="submit" name="submit_btn" form="form_1" value="8" class="btn btn-primary">Hantar</button>
+                <input class="filepond" name="file_upload[]" id="file_upload" type="file" multiple />
+                @error('file_upload')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
+                @endif
+                @if($plan_form->pic_evidences)
+                <div class="existing-file-container">
+                    @foreach ($plan_form->pic_evidences as $evidence)
+                    @php
+                        $media = $evidence->getFirstMedia('druDataAttachment');
+                    @endphp
+                    @if($media)
+                    <div class="file-btn">
+                        <input type="hidden" name="existing_files[]" value="{{ $evidence->id }}">
+                        <a href="{{ route('dana-ru.cadangan-agihan.file.download', $evidence->id) }}" class="file-action-btn"><i class="file-icon-padding" data-feather="download"></i></a>
+                        <div class="file-info">
+                            <span class="file-info-main">{{ $media->file_name }}</span>
+                            <span class="file-info-sub">{{ number_format(($media->size/1000000), 2, '.', ',') ?? 0 }} MB</span>
+                        </div>
+                        @if($edit)<button type="button" onclick="deleteExistingFile($(this))" class="file-action-btn remove-btn"><i class="file-icon-padding" data-feather="x"></i></button>@endif
+                    </div>
+                    @endif
+                    @endforeach
                 </div>
                 @endif
             </div>
         </div>
+    </section>
+    @if (count($histories) > 0)
+    <section class="dd-fcard dd-sa-card dd-sa-history">
+        <header class="dd-fcard-head">
+            <span class="dd-fcard-num"><i data-feather="clock" class="w-4 h-4"></i></span>
+            <div>
+                <h3 class="dd-fcard-title">History</h3>
+                <p class="dd-fcard-sub">Laporan penggal terdahulu.</p>
+            </div>
+        </header>
+        <div class="dd-fcard-body">
+            <div class="dd-table-wrap overflow-x-auto">
+                <table class="table dd-sa-table">
+                    <thead class="dd-sa-thead">
+                        <tr class="text-center">
+                            <th class="text-nowrap">PENGGAL</th>
+                            <th class="text-nowrap">KPI</th>
+                            <th class="text-nowrap">AMAUN (RM)</th>
+                            <th class="text-nowrap">JUMLAH (RM)</th>
+                            <th class="text-nowrap">KOMITMEN (RM)</th>
+                            <th class="text-nowrap">BAKI (RM)</th>
+                            <th class="text-nowrap">JUSTIFIKASI</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                    <tfoot>
+                        @foreach ($histories as $j=>$history)
+                            @foreach ($history->kpi_name as $i=>$kpi_name)
+                            <tr class="intro-x text-center">
+                            @if ($i == 0)
+                            <td rowspan="{{ count($history->kpi_name) }}">{{ $history->term }}</td>
+                            @endif
+                            <td>{{ $kpi_name }}</td>
+                            <td>{{ number_format($history->kpi_amount[$i], 2) }}</td>
+                            @if ($i == 0)
+                            <td rowspan="{{ count($history->kpi_name) }}">{{ number_format($history->kpi_total_amount, 2) }}</td>
+                            <td rowspan="{{ count($history->kpi_name) }}">{{ number_format($history->commitment, 2) }}</td>
+                            <td rowspan="{{ count($history->kpi_name) }}">{{ number_format($history->balance, 2) }}</td>
+                            <td rowspan="{{ count($history->kpi_name) }}">
+                                <div class="history-justification-wrapper">
+                                    <div class="history-justification-text">
+                                        {{ $history->justification }}
+                                    </div>
+                                    <button type="button" class="btn btn-link p-0 history-justification-view-more" data-bs-toggle="modal" data-bs-target="#justification_{{ $j }}_{{ $i }}">View More</button>
+                                </div>
+                            </td>
+                            <x-modal modal-id="justification_{{ $j }}_{{ $i }}" title="Justifikasi ({{ $history->term }})" :footerFlag="false">
+                                {{ $history->justification }}
+                            </x-modal>
+                            @endif
+                            </tr>
+                            @endforeach
+                        @endforeach
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </section>
+    @endif
+    @if($edit)
+    <div class="dd-actionbar">
+        <span class="dd-actionbar-hint">Simpan sebagai draf, atau Hantar laporan untuk pengesahan.</span>
+        <div class="dd-actionbar-btns">
+            <a href="{{ route('dana-ru.senarai-agihan.index', $year) }}" class="btn btn-light dd-sa-back"><i data-feather="arrow-left" class="w-4 h-4 me-1"></i> Kembali</a>
+            @if(in_array($plan_form->pic_submission_status, [null, 7]))<button type="submit" name="submit_btn" form="form_1" value="7" class="btn dd-sa-save">Simpan</button>@endif
+            <button type="submit" name="submit_btn" form="form_1" value="8" class="btn btn-primary">Hantar</button>
+        </div>
     </div>
+    @endif
 </form>
+</div>
 <x-dru.set-kpi />
 @push('custom-js')
 <script src="https://code.jquery.com/jquery-3.6.0.js" integrity="sha256-H+K7U5CnXl1h5ywQfKtSj8PCmoN9aaq30gDh27Xc0jk=" crossorigin="anonymous"></script>
@@ -681,7 +650,7 @@
                 $("#"+table+" tbody tr").remove(); 
                 footerContent = '<tr class="'+table+'-footer-add-button text-center">'+
                                 '<td colspan="5">'+
-                                    '<button class="btn btn-outline-primary btn-sm me-1 mb-2" onclick="manageKpiItem(\''+table+'\', \'add\')">'+big_add_icon+' Tambah</button>'+
+                                    '<button type="button" class="btn btn-outline-primary btn-sm me-1 mb-2" onclick="manageKpiItem(\''+table+'\', \'add\')">'+big_add_icon+' Tambah</button>'+
                                 '</td></tr>';
                 $('#'+table+' >tfoot').append(footerContent);
             }
