@@ -3,7 +3,7 @@
 @slot("submodule") Rekod Perbelanjaan @endslot
 @include('dana-ru.partials.datatables')
 @push('custom-css')
-<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=27" rel="stylesheet" />
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=28" rel="stylesheet" />
 <style>
 .ts-control {
     -moz-padding-start: calc(.75rem - 3px);

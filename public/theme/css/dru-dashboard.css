@@ -783,6 +783,20 @@
 .dru-dash.dd-sa-pic { padding-bottom: 0.5rem; }
 .dru-dash.dd-sa-pic .dd-fcard:first-of-type { margin-top: 1rem; }
 .dru-dash.dd-sa-pic .dd-label { text-transform: uppercase; }
+/* fillable vs read-only: follows the real [readonly]/:disabled state (view mode makes most fields read-only), never fixed ids.
+   Fillable = white, clear border, focus ring, text cursor. Read-only = flat muted surface, no ring, default cursor; its RM/% addons blend in, so it reads as a display value. */
+.dru-dash.dd-sa-pic .form-control:not([readonly]):not(:disabled), .dru-dash.dd-sa-pic .form-select:not(:disabled), .dru-dash.dd-sa-pic .ts-wrapper:not(.disabled) .ts-control { background-color: #fff; border-color: #a9b6c8; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); cursor: text; }
+.dru-dash.dd-sa-pic .form-select:not(:disabled), .dru-dash.dd-sa-pic .ts-wrapper:not(.disabled) .ts-control { cursor: pointer; }
+.dru-dash.dd-sa-pic .form-control:not([readonly]):not(:disabled):hover, .dru-dash.dd-sa-pic .form-select:not(:disabled):hover { border-color: #64748b; }
+.dru-dash.dd-sa-pic .form-control:not([readonly]):not(:disabled):focus, .dru-dash.dd-sa-pic .form-select:not(:disabled):focus, .dru-dash.dd-sa-pic .ts-wrapper.focus:not(.disabled) .ts-control { border-color: #1c3faa; box-shadow: 0 0 0 3px rgba(28, 63, 170, 0.18); }
+.dru-dash.dd-sa-pic .form-control[readonly], .dru-dash.dd-sa-pic .form-control:disabled, .dru-dash.dd-sa-pic .form-select:disabled, .dru-dash.dd-sa-pic .ts-wrapper.disabled .ts-control { background-color: #eaeff5; border-color: #eaeff5; box-shadow: none; cursor: default; }
+.dru-dash.dd-sa-pic .form-control[readonly]:focus, .dru-dash.dd-sa-pic .form-control:disabled:focus { border-color: #eaeff5; box-shadow: none; }
+.dru-dash.dd-sa-pic .form-control[readonly]:not([class*="text-theme-"]), .dru-dash.dd-sa-pic .form-select:disabled { color: #334155; }
+.dru-dash.dd-sa-pic .form-select:disabled, .dru-dash.dd-sa-pic .ts-wrapper.disabled .ts-control { background-image: none; }
+.dru-dash.dd-sa-pic .input-group:has(> .form-control[readonly], > .form-control:disabled) > .input-group-text { background: #dfe6ee; border-color: #dfe6ee; color: #64748b; }
+.dru-dash.dd-sa-pic .input-group:has(> .form-control:not([readonly]):not(:disabled)) > .input-group-text { background: #f1f5f9; border-color: #a9b6c8; color: #1e293b; }
+.dru-dash.dd-sa-pic .input-group:has(> .form-control:not([readonly]):not(:disabled):focus) { border-radius: 10px; box-shadow: 0 0 0 3px rgba(28, 63, 170, 0.18); }
+.dru-dash.dd-sa-pic .input-group:has(> .form-control:not([readonly]):not(:disabled):focus) > .form-control:focus { box-shadow: none; }
 .dru-dash.dd-sa-pic .input-group > .input-group-text.percent { min-width: 5.5rem; font-variant-numeric: tabular-nums; font-size: 0.78rem; }
 .dru-dash.dd-sa-pic .input-group > .input-group-text.percent.text-theme-9 { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
 .dru-dash.dd-sa-pic .input-group > .input-group-text.percent.text-theme-6 { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }

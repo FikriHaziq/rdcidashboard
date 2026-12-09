@@ -2,7 +2,7 @@
 @slot("module") Dana RU @endslot
 @slot("submodule") Senarai Agihan @endslot
 @push('custom-css')
-<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=27" rel="stylesheet" />
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=28" rel="stylesheet" />
 <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" rel="stylesheet">
 <link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
 <link href="{{ asset('theme/css/borang-agihan.css') }}" rel="stylesheet">
