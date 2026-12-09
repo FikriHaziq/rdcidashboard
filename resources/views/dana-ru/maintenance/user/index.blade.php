@@ -3,45 +3,46 @@
 @slot("submodule") User @endslot
 @include('dana-ru.partials.datatables')
 @push('custom-css')
-<link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=32" rel="stylesheet" />
 @endpush
 @slot("content")
-<x-title >User</x-title>
-<div class="intro-y box mt-6">
-    <div class="d-flex p-5 align-item-center border-bottom border-gray-200 dark-border-dark-5">
-        {{-- <a href="{{ route('dana-ru.maintenance.tabung-induk.create') }}" class="btn btn-primary me-4"><i data-feather="plus" class="d-none d-sm-block w-4 h-4 me-2"></i>User</a> --}}
+{{-- Maintenance · User list. Styled from dru-dashboard.css ("Maintenance User", .dd-us, on top of the Carian results card). Layout, classes and labels only:
+     #datatable and its initDruTable (dru.selects filters, ajax, columns, columnDefs, createdRow pending highlight) are unchanged; the status / role pills and the
+     edit button come from DatatableController::userList and are restyled in CSS only. --}}
+<div class="dru-dash dd-us">
+@include('dana-ru.dashboard.partials.header', [
+    'eyebrow' => 'Dana RU · Maintenance',
+    'title' => 'Pengguna',
+    'subtitle' => 'Senarai pengguna Dana RU. Sahkan pengguna baharu dan tetapkan peranan sistem mereka.',
+    'filter' => false,
+])
+<x-dru.dash-card class="dd-results dd-us-results intro-y" title="Senarai Pengguna" subtitle="Cari, Filter mengikut status atau peranan sistem, dan klik butang edit untuk kemas kini pengguna.">
+    <div class="dd-us-legend" role="note">
+        <span class="bg-warning bg-opacity-20 dd-us-swatch" aria-hidden="true"></span>
+        <span>Pengguna yang masih belum disahkan (Pending).</span>
     </div>
-    <div class="mb-n6 intro-y p-5">
-        <div class="alert alert-secondary-soft text-gray-800 alert-dismissible fade show d-flex align-items-center" role="alert">
-            <div class="bg-warning bg-opacity-20 w-12 h-4 align-items-center px-2 me-2"></div>
-            <span>User yang masih belum disahkan.</span>
-        </div>
+    <div class="dd-results-wrap" id="hoverable-table">
+        <table class="table table-hover compact w-full" id="datatable">
+            <thead>
+                <tr>
+                    <th class="whitespace-nowrap">#</th>
+                    <th class="whitespace-nowrap">NAME</th>
+                    <th class="whitespace-nowrap">EMAIL</th>
+                    <th class="whitespace-nowrap">STAFF ID</th>
+                    <th class="whitespace-nowrap">FACULTY</th>
+                    <th class="whitespace-nowrap">ROLE</th>
+                    <th class="whitespace-nowrap">SYSTEM ROLE</th>
+                    <th class="whitespace-nowrap">STATUS</th>
+                    <th class="whitespace-nowrap">CREATED AT</th>
+                    <th class="whitespace-nowrap">UPDATED AT</th>
+                    <th class="whitespace-nowrap"><span class="visually-hidden">Tindakan</span></th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
     </div>
-    <div class="p-5" id="hoverable-table">
-        <div class="preview">
-            <div class="overflow-x-auto table-responsive">
-                <table class="table table-bordered table-hover compact" id="datatable">
-                    <thead>
-                        <tr>
-                            <th class="whitespace-nowrap">#</th>
-                            <th class="whitespace-nowrap">NAME</th>
-                            <th class="whitespace-nowrap">EMAIL</th>
-                            <th class="whitespace-nowrap">STAFF ID</th>
-                            <th class="whitespace-nowrap">FACULTY</th>
-                            <th class="whitespace-nowrap">ROLE</th>
-                            <th class="whitespace-nowrap">SYSTEM ROLE</th>
-                            <th class="whitespace-nowrap">STATUS</th>
-                            <th class="whitespace-nowrap">CREATED AT</th>
-                            <th class="whitespace-nowrap">UPDATED AT</th>
-                            <th class="whitespace-nowrap"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+</x-dru.dash-card>
 </div>
 @endslot
 @push('custom-js')
@@ -80,53 +81,6 @@
         }
     });
 
-    function activate() {
-        swal({
-            title: 'Confirm?',
-            text: "Are you sure to process the data?",
-            type: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, process it!'
-            }).then((result) => {
-                if (result.value) {
-                    window.location.href = window.location.origin + '/dana-ru/maintenance/tabung-induk/activate-all';
-                    swal({
-                        title: 'Processing',
-                        text: "It might take a few minutes to process.",
-                        allowOutsideClick: false,
-                        allowEscapeKey: false,
-                        allowEnterKey: false,
-                    });
-                    swal.showLoading();
-                }
-        })
-    }
-
-    function deleteData(id) {
-        swal({
-            title: 'Confirm?',
-            text: "Are you sure to delete this data?",
-            type: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, process it!'
-            }).then((result) => {
-                if (result.value) {
-                    window.location.href = window.location.origin + '/dana-ru/maintenance/tabung-induk/delete/'+id;
-                    swal({
-                        title: 'Processing',
-                        text: "It might take a few minutes to process.",
-                        allowOutsideClick: false,
-                        allowEscapeKey: false,
-                        allowEnterKey: false,
-                    });
-                    swal.showLoading();
-                }
-        })
-    }
 </script>
 @endpush
 @endcomponent

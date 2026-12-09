@@ -724,6 +724,8 @@ class DatatableController extends Controller
         $query = User::latest()->get();
         return DataTables::of($query)
             ->addIndexColumn()
+            ->editColumn('created_at', fn ($row) => $row->created_at ? $row->created_at->format('d/m/Y h:i:s A') : '')
+            ->editColumn('updated_at', fn ($row) => $row->updated_at ? $row->updated_at->format('d/m/Y h:i:s A') : '')
             ->addColumn('applied_year', function ($row) {
                 if($row->apply_to_all) $html = '<div class="bg-gray-600 rounded-pill justify-content-center fs-xs text-white d-flex align-items-center px-2 ms-1">ALL</div>';
                 else if($row->year) $html = '<div class="bg-theme-10 rounded-pill justify-content-center fs-xs text-white d-flex align-items-center px-2 ms-1">'.$row->year.'</div>';
