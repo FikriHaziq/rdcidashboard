@@ -34,7 +34,7 @@
                 </div>
                 <input type="hidden" name="module" value="expenses">
                 <input type="hidden" name="year" value="{{ date('Y') }}">
-                <input type="hidden" name="migration" value="{{ date('ymdhms') }}">
+                <input type="hidden" name="migration" value="{{ date('ymdHis') }}">
                 <div class="dd-ml-filestatus" id="fileStatus" style="display: none">
                     <div class="dd-ml-filestatus-box">
                         <i data-feather="check-circle" class="w-4 h-4" aria-hidden="true"></i>

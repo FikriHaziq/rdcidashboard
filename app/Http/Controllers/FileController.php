@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\TemporaryFile;
 use App\Models\DataAttachment;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class FileController extends Controller
 {
@@ -29,7 +30,10 @@ class FileController extends Controller
         $data->year = $request->year;
         $data->filename = $file['filename'];
         $data->status = $request->status ?? 'not-selected';
-        $data->value1 = $request->migration;
+        // Expenses: the batch (migration) code is made here, unique and never empty; the form's value is ignored
+        $data->value1 = $request->module == 'expenses'
+            ? now()->format('ymdHis') . '-' . Str::random(4)
+            : $request->migration;
         $data->save();
 
         $temporaryFile = TemporaryFile::where('folder', $file['folder'])->first();

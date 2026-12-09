@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\DB;
 
 class MasterlistController extends Controller
 {
+    private const NO_MIGRATION_CODE_MESSAGE = 'Fail ini tiada kod migrasi; import/padam dibatalkan untuk mengelakkan kehilangan data.';
+
     public function __construct()
     {
         // set_time_limit(300);
@@ -124,7 +126,7 @@ class MasterlistController extends Controller
                         ); 
                     }
                 }
-                $expenses_year = MasterlistDruYear::where('year', $year)->first();
+                $expenses_year = MasterlistDruYear::firstOrNew(['year' => $year]);
                 $expenses_year->main_fund_status = 1;
                 $expenses_year->save();
             }
@@ -162,7 +164,7 @@ class MasterlistController extends Controller
                         ); 
                     }
                 }
-                $allocation_year = MasterlistDruYear::where('year', $year)->first();
+                $allocation_year = MasterlistDruYear::firstOrNew(['year' => $year]);
                 $allocation_year->allocation_main_fund_status = 1;
                 $allocation_year->save();
             }
@@ -202,7 +204,7 @@ class MasterlistController extends Controller
                         ); 
                     }
                 }
-                $allocation_year = MasterlistDruYear::where('year', $year)->first();
+                $allocation_year = MasterlistDruYear::firstOrNew(['year' => $year]);
                 $allocation_year->allocation_dist_fund_status = 1;
                 $allocation_year->save();
             }
@@ -226,6 +228,10 @@ class MasterlistController extends Controller
     public function expensesImport($id)
     {
         $masterlist = DataAttachment::find($id);
+        if($masterlist && blank($masterlist->value1)){
+            session()->flash('error', self::NO_MIGRATION_CODE_MESSAGE);
+            return back();
+        }
         if($masterlist){
             $mediaItems = $masterlist->getFirstMedia('dataAttachment');
             $filepath = $mediaItems->getPath();
@@ -244,6 +250,14 @@ class MasterlistController extends Controller
     public function expensesDelete($id)
     {
         $masterlist = DataAttachment::find($id);
+        if(!$masterlist){
+            session()->flash('error', "Fail tidak dijumpai");
+            return back();
+        }
+        if(blank($masterlist->value1)){
+            session()->flash('error', self::NO_MIGRATION_CODE_MESSAGE);
+            return back();
+        }
         MasterlistDruExpenses::whereMigration($masterlist->value1)->delete();
         $masterlist->delete();
         session()->flash('success', "Masterlist is successfully deleted");
@@ -310,30 +324,35 @@ class MasterlistController extends Controller
                     ); 
                 }
             }
-            $expenses_year = MasterlistDruYear::where('year', $year)->first();
+            $expenses_year = MasterlistDruYear::firstOrNew(['year' => $year]);
             $expenses_year->project_status = 1;
             $expenses_year->save();
         }
         else if($type == 'main_fund'){
             $main_funds = DB::table('masterlist_dru_expenses AS mde')
                 ->select(
-                    'p.id as program_id', 'mde.tabung_induk as expenses_tabung_induk', 'mda.jenis_agihan as main_fund_name'
+                    'mde.tabung_induk as expenses_tabung_induk',
+                    // masterlist_dru_allocations stores program/BPKI as parameter ids (program_id, bpki_id), as processData('main_fund','allocation') uses them
+                    DB::raw('MAX(mda.program_id) as program_id'), DB::raw('MAX(mda.bpki_id) as bpki_id'),
+                    DB::raw('COALESCE(MAX(mda.jenis_agihan), MAX(mde.jenis_agihan)) as main_fund_name'),
+                    DB::raw('COUNT(mda.id) as allocation_rows')
                 )
                 ->leftJoin('masterlist_dru_allocations AS mda', 'mda.tabung_induk', '=', 'mde.tabung_induk')
-                ->leftJoin('parameters AS p', function ($join){
-                    $join->on('p.code', '=', 'mda.program')->where('p.active', 'Y');
-                })
                 ->where('mde.year', $year)->groupBy('mde.tabung_induk')->get();
                 $insert_data = [];
             foreach ($main_funds as $main_fund) {
                 $data = [
-                    'program_id' => $main_fund->program_id,
                     'apply_to_all' => 1,
                     'code' => $main_fund->expenses_tabung_induk,
                     'name' => $main_fund->main_fund_name,
                     'is_draft' => 1,
                     'updated_at' => now()
                 ];
+                // Only set program/BPKI when an allocation row gives them, so an existing main fund keeps its own
+                if ($main_fund->allocation_rows > 0) {
+                    $data['program_id'] = $main_fund->program_id;
+                    $data['bpki_id'] = $main_fund->bpki_id;
+                }
                 $insert_data[] = $data;
             }
             $insert_data = collect($insert_data);
@@ -346,7 +365,7 @@ class MasterlistController extends Controller
                     ); 
                 }
             }
-            $expenses_year = MasterlistDruYear::where('year', $year)->first();
+            $expenses_year = MasterlistDruYear::firstOrNew(['year' => $year]);
             $expenses_year->main_fund_status = 1;
             $expenses_year->save();
         }
@@ -354,7 +373,7 @@ class MasterlistController extends Controller
             $expenses = MasterlistDruExpenses::
                 select(DB::raw('SUM(ABS(amount)) as total_amount'))
                 ->where('year', $year)->first();
-            $expenses_year = MasterlistDruYear::where('year', $year)->first();
+            $expenses_year = MasterlistDruYear::firstOrNew(['year' => $year]);
             $expenses_year->total = $expenses->total_amount;
             $expenses_year->amount_status = 1;
             $expenses_year->save();
