@@ -3,43 +3,48 @@
 @slot("submodule") Expenses @endslot
 @include('dana-ru.partials.datatables')
 @push('custom-css')
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=31" rel="stylesheet" />
 <link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
 @endpush
 @slot("content")
-<x-title hasYear :year="$year" :route="route('dana-ru.masterlist.expenses.year')" :yearOptions="$yearOptions">Perbelanjaan Tahun {{ $year }}</x-title>
-<div class="intro-y box mt-6">
-    <div class="mb-n6 intro-y p-5">
-        <div class="alert alert-secondary-soft text-gray-800 alert-dismissible fade show d-flex align-items-center" role="alert">
-            <div class="bg-theme-6 bg-opacity-20 w-12 h-4 align-items-center px-2 me-2"></div>
-            <span>Tabung induk tidak wujud</span>
-            <div class="bg-warning bg-opacity-20 w-12 h-4 align-items-center px-2 me-2 ms-8"></div>
-            <span>Terdapat data fakulti atau tabung induk yang masih belum dikemaskini.</span>
-        </div>
+{{-- Masterlist Expenses by year. Same look as the Allocation year page (dru-dashboard.css, .dd-ml). Layout, classes and labels only: the year switch keeps x-title's
+     select/options/onchange (partials/year-switch with $yearRoute), #datatable and its initDruTable/ajax/columns/createdRow are unchanged. No button calls
+     processData() on this page (as before). The eyebrow links back to the Expenses page. --}}
+<div class="dru-dash dd-pa dd-ml dd-ml-yearpage">
+@include('dana-ru.dashboard.partials.header', [
+    'eyebrow' => '← Dana RU · Masterlist',
+    'eyebrowHref' => route('dana-ru.masterlist.expenses'),
+    'title' => 'Perbelanjaan ' . $year,
+    'subtitle' => 'Data perbelanjaan masterlist bagi tahun ini mengikut pusat kos, PTJ, projek dan bulan.',
+    'filter' => 'dana-ru.masterlist.partials.year-switch',
+    'yearRoute' => 'dana-ru.masterlist.expenses.year',
+])
+<x-dru.dash-card class="dd-results dd-ml-results intro-y" title="Data Perbelanjaan {{ $year }}" subtitle="Senarai transaksi perbelanjaan dan tabung induk masing-masing.">
+    <div class="dd-ml-legendrow" role="note">
+        <span class="dd-ml-legenditem"><span class="bg-theme-6 bg-opacity-20 dd-ml-swatch dd-ml-swatch--bad" aria-hidden="true"></span><span>Tabung induk tidak wujud</span></span>
+        <span class="dd-ml-legenditem"><span class="bg-warning bg-opacity-20 dd-ml-swatch" aria-hidden="true"></span><span>Terdapat data fakulti atau tabung induk yang masih belum dikemaskini.</span></span>
     </div>
-    <div class="p-5" id="hoverable-table">
-        <div class="preview">
-            <div class="overflow-x-auto">
-                <table class="table table-bordered table-hover compact" id="datatable">
-                    <thead>
-                        <tr>
-                            <th class="whitespace-nowrap">#</th>
-                            <th class="whitespace-nowrap">PUSAT KOS</th>
-                            <th class="whitespace-nowrap">JENIS AGIHAN</th>
-                            <th class="whitespace-nowrap">PTJ</th>
-                            <th class="whitespace-nowrap">PROJECT</th>
-                            <th class="whitespace-nowrap">SUB PROJECT</th>
-                            <th class="whitespace-nowrap">SODO</th>
-                            <th class="whitespace-nowrap">MONTH</th>
-                            <th class="whitespace-nowrap">AMOUNT (RM)</th>
-                            <th class="whitespace-nowrap">TABUNG INDUK</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+    <div class="dd-results-wrap" id="hoverable-table">
+        <table class="table table-hover compact w-full" id="datatable">
+            <thead>
+                <tr>
+                    <th class="whitespace-nowrap">#</th>
+                    <th class="whitespace-nowrap">PUSAT KOS</th>
+                    <th class="whitespace-nowrap">JENIS AGIHAN</th>
+                    <th class="whitespace-nowrap">PTJ</th>
+                    <th class="whitespace-nowrap">PROJECT</th>
+                    <th class="whitespace-nowrap">SUB PROJECT</th>
+                    <th class="whitespace-nowrap">SODO</th>
+                    <th class="whitespace-nowrap">MONTH</th>
+                    <th class="whitespace-nowrap">AMOUNT (RM)</th>
+                    <th class="whitespace-nowrap">TABUNG INDUK</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
     </div>
+</x-dru.dash-card>
 </div>
 @endslot
 @push('custom-js')

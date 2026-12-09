@@ -3,93 +3,111 @@
 @slot("submodule") Expenses @endslot
 @include('dana-ru.partials.datatables')
 @push('custom-css')
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=31" rel="stylesheet" />
 <link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
 @endpush
 @slot("content")
-<div class="intro-y d-block d-sm-flex align-items-center h-10 mt-5">
-    <h2 class="fs-lg fw-medium truncate me-5">
-        MASTERLIST (EXPENSES)
-    </h2>
-</div>
-<div class="intro-y box mt-5">
-    <div class="flex flex-col sm:flex-row items-center p-5 border-b border-slate-200/60">
-        <h2 class="font-medium text-base mr-auto" style="font-size: 20px"><b>Upload Masterlist</b></h2>
-    </div>
-       
-    <form action="{{ route('data.store') }}" method="post" id="form">
-        @csrf
-        <div class="p-5">
-            <input class="filepond" name="file_upload" id="file_upload" type="file" />
-        </div> 
-        <input type="hidden" name="module" value="expenses">
-        <input type="hidden" name="year" value="{{ date('Y') }}">
-        <input type="hidden" name="migration" value="{{ date('ymdhms') }}">
-        <div class="p-5" id="fileStatus" style="display: none">
-            <div class="p-5" style="background-color: rgb(186, 243, 179); border-radius: 10px; border: solid 1px rgb(61, 136, 0)">
-                <p>File Format is OK. </p>
+{{-- Masterlist Expenses. Same look as Masterlist Allocation (dru-dashboard.css, .dd-ml). Layout, classes and labels only: the upload form (#form, data.store, @csrf,
+     #file_upload, hidden module/year/migration, #fileStatus), the Upload button, FilePond, #file-table and its initDruTable, the selectData/deleteData onclicks and
+     #file_{id} ids, the year links and every @if/@foreach are unchanged. The year tiles have no status logic here, so they are plain links. --}}
+<div class="dru-dash dd-pa dd-ml">
+@include('dana-ru.dashboard.partials.header', [
+    'eyebrow' => 'Dana RU · Masterlist',
+    'title' => 'Expenses',
+    'subtitle' => 'Muat naik fail masterlist perbelanjaan, import ke dalam sistem dan semak data mengikut tahun.',
+    'filter' => false,
+])
+<div class="dd-ml-top">
+    <section class="dd-pa-card dd-ml-upload intro-y">
+        <header class="dd-pa-card-head">
+            <span class="dd-ml-headicon" aria-hidden="true"><i data-feather="upload-cloud" class="w-5 h-5"></i></span>
+            <div class="dd-pa-card-title">
+                <h2>Upload Masterlist</h2>
+                <p>Pilih fail, tekan Upload, kemudian Import Now pada senarai fail.</p>
+            </div>
+        </header>
+        <div class="dd-ml-upload-body">
+            <form action="{{ route('data.store') }}" method="post" id="form">
+                @csrf
+                <div class="dd-ml-drop">
+                    <input class="filepond" name="file_upload" id="file_upload" type="file" />
+                </div>
+                <input type="hidden" name="module" value="expenses">
+                <input type="hidden" name="year" value="{{ date('Y') }}">
+                <input type="hidden" name="migration" value="{{ date('ymdhms') }}">
+                <div class="dd-ml-filestatus" id="fileStatus" style="display: none">
+                    <div class="dd-ml-filestatus-box">
+                        <i data-feather="check-circle" class="w-4 h-4" aria-hidden="true"></i>
+                        <p>File Format is OK. </p>
+                    </div>
+                </div>
+            </form>
+            <div class="dd-ml-upload-foot">
+                <button type="submit" form="form" class="btn btn-primary dd-ml-uploadbtn"><i data-feather="upload" class="w-4 h-4 me-2" aria-hidden="true"></i>Upload</button>
             </div>
         </div>
-    </form>
+    </section>
 
-    <div class="p-5">                         
-        <button type="submit" form="form" class="btn btn-primary">Upload</button>
-    </div>
-    <div class="p-5" id="hoverable-table">
-        <div class="preview">
-            <div class="overflow-x-auto">
-                <table class="table table-bordered table-hover" id="file-table">
-                    <thead>
-                        <tr>
-                            <th class="whitespace-nowrap">#</th>
-                            <th class="whitespace-nowrap">FileName</th>
-                            <th class="whitespace-nowrap">Uploaded At</th>
-                            <th class="whitespace-nowrap">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($files as $file)
-                        <tr>
-                            <td>{{ $loop->iteration }}</td>
-                            <td>{{ $file->filename }}</td>
-                            <td>{{ date('d/m/Y h:i:s A', strtotime($file->created_at)) }}</td>
-                            <td>
+    <x-dru.dash-card class="dd-results dd-ml-files intro-y" title="Fail Masterlist" subtitle="Fail yang telah dimuat naik. Import Now memasukkan data perbelanjaan daripada fail tersebut.">
+        <div class="dd-results-wrap" id="hoverable-table">
+            <table class="table table-hover compact w-full dd-ml-filetable" id="file-table">
+                <thead>
+                    <tr>
+                        <th class="whitespace-nowrap">#</th>
+                        <th class="whitespace-nowrap">FileName</th>
+                        <th class="whitespace-nowrap">Uploaded At</th>
+                        <th class="whitespace-nowrap">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($files as $file)
+                    <tr>
+                        <td class="dd-pa-no">{{ $loop->iteration }}</td>
+                        <td class="dd-ml-filename">{{ $file->filename }}</td>
+                        <td class="dd-pa-mono whitespace-nowrap">{{ date('d/m/Y h:i:s A', strtotime($file->created_at)) }}</td>
+                        <td>
+                            <div class="dd-ml-actions">
                                 @if($file->status == 'selected')
-                                <a class="btn btn-sm btn-success" id="file_{{$file->id}}">Imported</a>
+                                <a class="dd-pill dd-pill--ok dd-ml-imported" id="file_{{$file->id}}">Imported</a>
                                 @else
-                                <a onclick="selectData({{$file->id}})" class="btn btn-sm btn-info" id="file_{{$file->id}}">Import Now</a>
+                                <a onclick="selectData({{$file->id}})" class="dd-pa-bulk dd-pa-bulk--primary dd-ml-import tooltip" id="file_{{$file->id}}" role="button" title="Import data fail ini ke dalam sistem">Import Now</a>
                                 @endif
-                                <a onclick="deleteData({{$file->id}})" class="btn btn-sm btn-danger">
+                                <a onclick="deleteData({{$file->id}})" class="dd-pa-icon dd-ml-del tooltip" role="button" title="Padam fail dan data yang diimport daripadanya" aria-label="Padam fail">
                                     <i data-feather="trash" class="w-4 h-4"></i>
                                 </a>
-                            </td>
-                        </tr>
-                        @endforeach
-                        
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+                            </div>
+                        </td>
+                    </tr>
+                    @endforeach
 
+                </tbody>
+            </table>
+        </div>
+    </x-dru.dash-card>
 </div>
-<div class="alert alert-primary-soft d-flex py-2 pl-5 align-items-center mt-5" role="">
-    <div class="text-gray-800 fw-medium">Migration Data</div>
-</div>
-<div class="pos intro-y grid columns-12 gap-5">
-    <!-- BEGIN: Item List -->
-    <div class="intro-y g-col-12 g-col-lg-12 mb-5">
-        <div class="grid grid-cols-12 gap-5">
+
+<section class="dd-pa-card dd-ml-years-card intro-y">
+    <header class="dd-pa-card-head">
+        <span class="dd-ml-headicon" aria-hidden="true"><i data-feather="calendar" class="w-5 h-5"></i></span>
+        <div class="dd-pa-card-title">
+            <h2>Migration Data</h2>
+            <p>Data perbelanjaan mengikut tahun. Klik tahun untuk lihat datanya.</p>
+        </div>
+    </header>
+    <div class="dd-ml-years">
             @foreach ($migration_years as $migration_year)
-            <div class="g-col-12 g-col-sm-3 g-col-xxl-3 box p-0 cursor-pointer zoom-in">
-                <a href="{{ route('dana-ru.masterlist.expenses.year', $migration_year->year) }}" class="btn h-full intro-y d-flex flex-column flex-sm-row align-items-center"> 
-                        <div class="me-auto">
-                        <div class="fs-lg fw-medium" style="color: black">{{ $migration_year->year }}</div>
+            <div class="dd-ml-yearcell">
+                <a href="{{ route('dana-ru.masterlist.expenses.year', $migration_year->year) }}" class="dd-ml-tile dd-ml-tile--link">
+                    <div class="dd-ml-tile-text">
+                        <div class="dd-ml-tile-year">{{ $migration_year->year }}</div>
+                        <span class="dd-ml-tile-state">Lihat data</span>
                     </div>
+                    <span class="dd-ml-tile-go" aria-hidden="true"><i data-feather="arrow-right" class="w-4 h-4"></i></span>
                 </a>
             </div>
             @endforeach
-        </div>
     </div>
+</section>
 </div>
 @endslot
 @push('custom-js')
