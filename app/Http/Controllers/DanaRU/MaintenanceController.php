@@ -595,7 +595,7 @@ class MaintenanceController extends Controller
     }
 
     public function UserEdit($id){
-        $user = User::find($id);
+        $user = User::findOrFail($id);
         $role_radis_label = null;
         if($user){
             $data = json_decode($user->role_radis ?? '[]');
@@ -606,14 +606,16 @@ class MaintenanceController extends Controller
 
     public function UserUpdate($id, Request $request){
         $request->validate([
-            'role' => 'required',
-            'status' => 'required',
+            'role' => 'required|in:super_admin,admin,faculty',
+            'status' => 'required|in:verified,pending',
         ],
         [
             'role.required' => 'Sila pilih role.',
+            'role.in' => 'Role tidak sah.',
             'status.required' => 'Sila pilih status.',
+            'status.in' => 'Status tidak sah.',
         ]);
-        $user = User::find($id);
+        $user = User::findOrFail($id);
         $user->role = $request->role;
         $user->status = $request->status;
         $user->save();
