@@ -25,7 +25,7 @@
         zeroRecords: 'Tiada rekod yang sepadan.',
         info: 'Paparan _START_ hingga _END_ daripada _TOTAL_ rekod',
         infoEmpty: 'Paparan 0 hingga 0 daripada 0 rekod',
-        infoFiltered: '(ditapis daripada _MAX_ rekod)',
+        infoFiltered: '(filter daripada _MAX_ rekod)',
         lengthMenu: 'Papar _MENU_ rekod',
         loadingRecords: 'Memuatkan…',
         processing: 'Memuatkan…',
@@ -68,7 +68,7 @@
 
     // Tell the user the file only holds the first rows the server allowed.
     function warnCapped(c) {
-        var text = 'Hanya ' + fmt(c.cap) + ' pertama daripada ' + fmt(c.total) + ' rekod dieksport. Sila tapis carian.';
+        var text = 'Hanya ' + fmt(c.cap) + ' pertama daripada ' + fmt(c.total) + ' rekod dieksport. Sila filter carian.';
         if (typeof window.swal === 'function') window.swal({ title: 'Eksport dihadkan', text: text, type: 'warning' });
         else window.alert(text);
     }
@@ -84,7 +84,7 @@
             var settings = dt.settings()[0];
             var total = dt.page.info().recordsDisplay;
             if (total > LARGE_EXPORT && !window.confirm('Eksport ' + total.toLocaleString('en-MY') +
-                ' rekod mungkin mengambil masa yang lama. Tapis dahulu untuk eksport yang lebih kecil.\n\nTeruskan juga?')) return;
+                ' rekod mungkin mengambil masa yang lama. Filter dahulu untuk eksport yang lebih kecil.\n\nTeruskan juga?')) return;
             var oldStart = settings._iDisplayStart;
             dt.one('preXhr', function (e2, s, data) {
                 data.start = 0;
@@ -165,7 +165,7 @@
                 if (values.length > 1 && values.length <= 8 && rows > values.length) options = values.sort();
             }
 
-            var label = 'Tapis ' + (info.title || 'lajur');
+            var label = 'Filter ' + (info.title || 'lajur');
             if (options) {
                 var $sel = $('<select class="form-select form-select-sm dru-dt-filter"></select>').attr('aria-label', label);
                 $sel.append($('<option value=""></option>').text('Semua'));
@@ -182,7 +182,7 @@
                 });
                 $cell.append($sel);
             } else {
-                var $in = $('<input type="search" class="form-control form-control-sm dru-dt-filter" placeholder="Tapis…">').attr('aria-label', label);
+                var $in = $('<input type="search" class="form-control form-control-sm dru-dt-filter" placeholder="Filter…">').attr('aria-label', label);
                 $in.on('input', debounce(function () {
                     if (column.search() !== this.value) column.search(this.value).draw();
                 }, serverSide ? 450 : 150));
