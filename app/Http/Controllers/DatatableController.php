@@ -231,6 +231,8 @@ class DatatableController extends Controller
         return DataTables::of($query)
             ->setTotalRecords($total)
             ->addIndexColumn()
+            ->editColumn('dmf_created_at', fn ($row) => $row->dmf_created_at ? \Carbon\Carbon::parse($row->dmf_created_at)->format('d/m/Y h:i:s A') : '')
+            ->editColumn('dmf_updated_at', fn ($row) => $row->dmf_updated_at ? \Carbon\Carbon::parse($row->dmf_updated_at)->format('d/m/Y h:i:s A') : '')
             ->addColumn('applied_year', function ($row) {
                 if($row->apply_to_all) $html = '<div class="bg-gray-600 rounded-pill justify-content-center fs-xs text-white d-flex align-items-center px-2 ms-1">ALL</div>';
                 else if($row->year) $html = '<div class="bg-theme-10 rounded-pill justify-content-center fs-xs text-white d-flex align-items-center px-2 ms-1">'.$row->year.'</div>';

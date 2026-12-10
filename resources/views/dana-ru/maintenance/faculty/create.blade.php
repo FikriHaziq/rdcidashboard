@@ -2,7 +2,7 @@
 @slot("module") Maintenance @endslot
 @slot("submodule") Faculty @endslot
 @push('custom-css')
-<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=33" rel="stylesheet" />
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=34" rel="stylesheet" />
 @endpush
 @slot('content')
 {{-- Maintenance · Tambah Fakulti. Styled from dru-dashboard.css (.dd-fa-form + the .dd-borang card/action bar and the shared fillable field styles; every field here is fillable).
