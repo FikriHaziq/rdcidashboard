@@ -707,23 +707,38 @@ class MaintenanceController extends Controller
         return view('dana-ru.maintenance.verification-label.index', compact('cadangan_agihan', 'laporan_perbelanjaan'));
     }
 
+    private const FORM_TYPES = ['cadangan_agihan', 'laporan_perbelanjaan'];
+
+    // Errors go to the bag named after a valid form type (the page shows them under that form's fields).
+    // An invalid type, or an error the fields can't show (type, sort, counts), also goes to the 'error' flash that alert.blade.php shows.
+    private static function backWithFormErrors($validator, Request $request){
+        $bag = in_array($request->type, self::FORM_TYPES, true) ? $request->type : 'default';
+        $redirect = redirect()->back()->withErrors($validator, $bag)->withInput();
+        $errors = $validator->errors();
+        foreach (['type', 'sort', 'name', 'label'] as $field) {
+            if ($errors->has($field)) return $redirect->with('error', $errors->first($field));
+        }
+        foreach ($errors->keys() as $key) {
+            if (str_starts_with($key, 'sort.')) return $redirect->with('error', $errors->first($key));
+        }
+        return $redirect;
+    }
+
     public function verificationLabelUpdate(Request $request){
         $validator = Validator::make($request->all(), [
             'level1' => 'required',
             'level2' => 'required_if:type,cadangan_agihan',
-            'type' => 'required',
+            'type' => 'required|in:'.implode(',', self::FORM_TYPES),
         ],
         [
             'level1.required' => 'Sila masukkan label level 1.',
             'level2.required_if' => 'Sila masukkan label level 2.',
             'type.required' => 'Sila pilih jenis.',
+            'type.in' => 'Jenis tidak sah.',
         ]);
 
         if ($validator->fails()) {
-            return redirect()
-                ->back()
-                ->withErrors($validator, $request->type)
-                ->withInput();
+            return self::backWithFormErrors($validator, $request);
         }
         if($request->type == 'cadangan_agihan'){
             $submit_status = Status::whereModuleId(1)->whereIn('sort', [2,3])->get();
@@ -760,37 +775,54 @@ class MaintenanceController extends Controller
 
     public function statusUpdate(Request $request){
         // dd($request->all());
+        $sort_count = is_array($request->sort) ? count($request->sort) : 0;
         $validator = Validator::make($request->all(), [
+            'sort' => 'required|array|min:1',
+            'sort.*' => 'required|integer',
+            'name' => 'required|array|size:'.$sort_count,
+            'label' => 'required|array|size:'.$sort_count,
             'name.*' => 'required',
             'label.*' => 'required',
-            'type' => 'required',
+            'type' => 'required|in:'.implode(',', self::FORM_TYPES),
         ],
         [
+            'sort.required' => 'Tiada status untuk dikemaskini.',
+            'sort.array' => 'Tiada status untuk dikemaskini.',
+            'sort.min' => 'Tiada status untuk dikemaskini.',
+            'sort.*.required' => 'Status tidak sah.',
+            'sort.*.integer' => 'Status tidak sah.',
+            'name.required' => 'Sila masukkan nama status.',
+            'name.array' => 'Sila masukkan nama status.',
+            'name.size' => 'Bilangan nama status tidak sepadan dengan senarai status.',
+            'label.required' => 'Sila masukkan label status.',
+            'label.array' => 'Sila masukkan label status.',
+            'label.size' => 'Bilangan label status tidak sepadan dengan senarai status.',
             'name.*.required' => 'Sila masukkan nama status.',
             'label.*.required' => 'Sila masukkan label status.',
+            'type.required' => 'Sila pilih jenis.',
+            'type.in' => 'Jenis tidak sah.',
         ]);
 
         if ($validator->fails()) {
-            return redirect()
-                ->back()
-                ->withErrors($validator, $request->type)
-                ->withInput();
+            return self::backWithFormErrors($validator, $request);
         }
         if($request->type == 'cadangan_agihan'){
-            foreach ($request->sort as $key => $item) {
+            foreach (array_values($request->sort) as $key => $item) {
+                if ((int) $item === 1) continue; // sort 1 (Draft) is not on the page and is never changed
                 $status = Status::whereModuleId(1)->whereSort($item)->first();
                 if($status){
-                    $status->name = $request->name[$key];
-                    $status->description = $request->label[$key];
+                    $status->name = array_values($request->name)[$key];
+                    $status->description = array_values($request->label)[$key];
                     $status->save();
                 }
             }
         } else {
-            foreach ($request->sort as $key => $item) {
+            foreach (array_values($request->sort) as $key => $item) {
+                if ((int) $item === 1) continue; // sort 1 (Draft) is not on the page and is never changed
                 $status = Status::whereModuleId(2)->whereSort($item)->first();
                 if($status){
-                    $status->name = $request->name[$key];
-                    $status->description = $request->label[$key];
+                    $status->name = array_values($request->name)[$key];
+                    $status->description = array_values($request->label)[$key];
                     $status->save();
                 }
             }

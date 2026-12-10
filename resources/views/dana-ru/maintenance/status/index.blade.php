@@ -2,80 +2,89 @@
 @slot("module") Dana RU @endslot
 @slot("submodule") Status @endslot
 @push('custom-css')
-<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=23" rel="stylesheet" />
-<link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" rel="stylesheet">
-
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=37" rel="stylesheet" />
 @endpush
 @slot('content')
-<x-title>Label Pengesahan</x-title>
-<div class="intro-ymt-5 w-full justify-content-center">
-    <div class="alert alert-primary-soft d-flex py-2 pl-5 align-items-center mt-5" role="">
-        <div class="text-gray-800 fw-medium">Borang Cadangan Agihan</div>
-    </div>
-    <div class="intro-y box p-5">
+{{-- Maintenance · Status: the name and label of each workflow status (after Draft) for Cadangan Agihan and Laporan Perbelanjaan.
+     Styled from dru-dashboard.css (.dd-ls + .dd-fcard cards, responsive status grid; every field is fillable). form_1 / form_2 (action, method, @csrf, hidden type,
+     sort[]), field names (name[], label[]) and the named error bags/keys are unchanged. Both forms share the field names, so old() is only used by the form whose
+     type was submitted. <x-dru.set-kpi /> removed: nothing on this page opens #kpiModal. --}}
+@php
+    $oldCa = old('type') === 'cadangan_agihan';
+    $oldLp = old('type') === 'laporan_perbelanjaan';
+@endphp
+<div class="dru-dash dd-ls dd-ls-form">
+@include('dana-ru.dashboard.partials.header', [
+    'eyebrow' => 'Dana RU · Maintenance',
+    'title' => 'Status',
+    'subtitle' => 'Tetapkan nama dan label bagi setiap status aliran kerja Cadangan Agihan dan Laporan Perbelanjaan.',
+    'filter' => false,
+])
+    <section class="dd-fcard dd-ls-card intro-y" aria-labelledby="form_1_title">
+        <header class="dd-fcard-head">
+            <span class="dd-fcard-num">1</span>
+            <div>
+                <h3 class="dd-fcard-title" id="form_1_title">Borang Cadangan Agihan</h3>
+                <p class="dd-fcard-sub">Nama dan label setiap status bagi borang cadangan agihan.</p>
+            </div>
+        </header>
         <form id="form_1" action="{{ route('dana-ru.maintenance.status.update') }}" method="post">
         @csrf
             <input type="hidden" name="type" value="cadangan_agihan">
-            <div class="alert alert-secondary-soft fade show d-flex align-items-center" role="alert">
-                <div class="grid grid-cols-12 w-full">
+            <div class="dd-fcard-body">
+                <div class="dd-ls-grid">
                     @foreach ($cadangan_agihan as $key => $status)
                     <input type="hidden" name="sort[]" value="{{ $status->sort }}">
-                    <div class="g-col-4 box p-5 cursor-pointer zoom-in" style="background-color: #a5d6ec;">
-                        <div class="fw-bold fs-lg text-gray-700">{{ getStatusBySort('cadangan_agihan', $status->sort) }}</div>
-                        <div class="input-group mt-4">
-                            <div class="input-group-text bg-theme-1 fs-xs text-white">NAMA</div>
-                            <input type="text" name="name[]" class="form-control bg-white" placeholder="Masukkan nama status" value="{{ $status->name }}">
-                        </div>
+                    <div class="dd-ls-status">
+                        <div class="dd-ls-statusname">{{ getStatusBySort('cadangan_agihan', $status->sort) }}</div>
+                        <label for="cadangan_agihan_name_{{ $key }}" class="dd-label">NAMA</label>
+                        <input type="text" id="cadangan_agihan_name_{{ $key }}" name="name[]" class="form-control @error('name.' . $key, 'cadangan_agihan') border-theme-6 @enderror" placeholder="Masukkan nama status" value="{{ $oldCa ? old('name.' . $key, $status->name) : $status->name }}">
                         @error('name.' . $key, 'cadangan_agihan')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                        <div class="input-group mt-4">
-                            <div class="input-group-text bg-theme-1 fs-xs text-white">LABEL</div>
-                            <input type="text" name="label[]" class="form-control bg-white" placeholder="Masukkan label status" value="{{ $status->description }}">
-                        </div>
+                        <label for="cadangan_agihan_label_{{ $key }}" class="dd-label mt-3">LABEL</label>
+                        <input type="text" id="cadangan_agihan_label_{{ $key }}" name="label[]" class="form-control @error('label.' . $key, 'cadangan_agihan') border-theme-6 @enderror" placeholder="Masukkan label status" value="{{ $oldCa ? old('label.' . $key, $status->description) : $status->description }}">
                         @error('label.' . $key, 'cadangan_agihan')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
                     </div>
                     @endforeach
                 </div>
             </div>
-            <div class="mt-5 d-flex justify-content-end">
+            <div class="dd-ls-foot">
                 <button type="submit" form="form_1" class="btn btn-primary">Simpan</button>
             </div>
         </form>
-    </div>
-    <div class="alert alert-primary-soft d-flex py-2 pl-5 align-items-center mt-5" role="">
-        <div class="text-gray-800 fw-medium">Laporan Perbelanjaan</div>
-    </div>
-    <div class="intro-y box p-5">
+    </section>
+    <section class="dd-fcard dd-ls-card intro-y" aria-labelledby="form_2_title">
+        <header class="dd-fcard-head">
+            <span class="dd-fcard-num">2</span>
+            <div>
+                <h3 class="dd-fcard-title" id="form_2_title">Laporan Perbelanjaan</h3>
+                <p class="dd-fcard-sub">Nama dan label setiap status bagi laporan perbelanjaan.</p>
+            </div>
+        </header>
         <form id="form_2" action="{{ route('dana-ru.maintenance.status.update') }}" method="post">
         @csrf
             <input type="hidden" name="type" value="laporan_perbelanjaan">
-            <div class="alert alert-secondary-soft fade show d-flex align-items-center" role="alert">
-                <div class="grid grid-cols-12 w-full">
+            <div class="dd-fcard-body">
+                <div class="dd-ls-grid">
                     @foreach ($laporan_perbelanjaan as $key => $status)
                     <input type="hidden" name="sort[]" value="{{ $status->sort }}">
-                    <div class="g-col-4 box p-5 cursor-pointer zoom-in" style="background-color: #a5d6ec;">
-                        <div class="fw-bold fs-lg text-gray-700">{{ getStatusBySort('laporan_perbelanjaan', $status->sort) }}</div>
-                        <div class="input-group mt-4">
-                            <div class="input-group-text bg-theme-1 fs-xs text-white">NAMA</div>
-                            <input type="text" name="name[]" class="form-control bg-white" placeholder="Masukkan nama status" value="{{ $status->name }}">
-                        </div>
+                    <div class="dd-ls-status">
+                        <div class="dd-ls-statusname">{{ getStatusBySort('laporan_perbelanjaan', $status->sort) }}</div>
+                        <label for="laporan_perbelanjaan_name_{{ $key }}" class="dd-label">NAMA</label>
+                        <input type="text" id="laporan_perbelanjaan_name_{{ $key }}" name="name[]" class="form-control @error('name.' . $key, 'laporan_perbelanjaan') border-theme-6 @enderror" placeholder="Masukkan nama status" value="{{ $oldLp ? old('name.' . $key, $status->name) : $status->name }}">
                         @error('name.' . $key, 'laporan_perbelanjaan')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
-                        <div class="input-group mt-4">
-                            <div class="input-group-text bg-theme-1 fs-xs text-white">LABEL</div>
-                            <input type="text" name="label[]" class="form-control bg-white" placeholder="Masukkan label status" value="{{ $status->description }}">
-                        </div>
+                        <label for="laporan_perbelanjaan_label_{{ $key }}" class="dd-label mt-3">LABEL</label>
+                        <input type="text" id="laporan_perbelanjaan_label_{{ $key }}" name="label[]" class="form-control @error('label.' . $key, 'laporan_perbelanjaan') border-theme-6 @enderror" placeholder="Masukkan label status" value="{{ $oldLp ? old('label.' . $key, $status->description) : $status->description }}">
                         @error('label.' . $key, 'laporan_perbelanjaan')<div class="text-theme-6 mt-2">{{ $message }}</div>@enderror
                     </div>
                     @endforeach
                 </div>
             </div>
-            <div class="mt-5 d-flex justify-content-end">
+            <div class="dd-ls-foot">
                 <button type="submit" form="form_2" class="btn btn-primary">Simpan</button>
             </div>
         </form>
-    </div>
+    </section>
 </div>
-
-<x-dru.set-kpi />
 @endslot
 @push('custom-js')
 <script src="https://code.jquery.com/jquery-3.6.0.js" integrity="sha256-H+K7U5CnXl1h5ywQfKtSj8PCmoN9aaq30gDh27Xc0jk=" crossorigin="anonymous"></script>
