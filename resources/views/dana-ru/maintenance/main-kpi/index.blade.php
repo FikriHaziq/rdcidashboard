@@ -3,7 +3,7 @@
 @slot("submodule") Asas Agihan @endslot
 @include('dana-ru.partials.datatables')
 @push('custom-css')
-<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=36" rel="stylesheet" />
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=37" rel="stylesheet" />
 @endpush
 @slot("content")
 {{-- Maintenance · Asas Agihan list. Styled from dru-dashboard.css: reuses the Maintenance User/Faculty list styles (.dd-us pills + edit button, .dd-fa delete button) + the copy-to-KPI button

@@ -2,7 +2,7 @@
 @slot("module") Maintenance @endslot
 @slot("submodule") Tabung Agihan @endslot
 @push('custom-css')
-<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=36" rel="stylesheet" />
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=37" rel="stylesheet" />
 @endpush
 @slot('content')
 {{-- Maintenance · Tambah Tabung Agihan. Styled from dru-dashboard.css (.dd-ta-form + the .dd-borang card/action bar and the shared fillable field styles; every field is fillable).

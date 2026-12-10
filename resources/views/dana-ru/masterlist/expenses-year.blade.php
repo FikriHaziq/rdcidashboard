@@ -3,7 +3,7 @@
 @slot("submodule") Expenses @endslot
 @include('dana-ru.partials.datatables')
 @push('custom-css')
-<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=36" rel="stylesheet" />
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=37" rel="stylesheet" />
 <link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
 @endpush
 @slot("content")
