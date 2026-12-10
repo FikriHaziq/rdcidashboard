@@ -3,34 +3,38 @@
 @slot("submodule") KPI @endslot
 @include('dana-ru.partials.datatables')
 @push('custom-css')
-<link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=36" rel="stylesheet" />
 @endpush
 @slot("content")
-<x-title >KPI</x-title>
-<div class="intro-y box mt-6">
-    <div class="d-flex p-5 align-item-center border-bottom border-gray-200 dark-border-dark-5">
-        <a href="{{ route('dana-ru.maintenance.kpi.create') }}" class="btn btn-primary me-4"><i data-feather="plus" class="d-none d-sm-block w-4 h-4 me-2"></i>KPI</a>
+{{-- Maintenance · KPI list. Styled from dru-dashboard.css: reuses the Maintenance User/Faculty list styles (.dd-us pills + edit button, .dd-fa delete button)
+     under .dd-kp. #datatable and its initDruTable (dru.selects Active/Not Active filter, ajax, columns, columnDefs) are unchanged; deleteData()
+     keep their URLs (text in Malay). Pills and buttons come from DatatableController::kpi and are restyled in CSS only. --}}
+<div class="dru-dash dd-us dd-fa dd-kp dd-kp-kpi">
+@include('dana-ru.dashboard.partials.header', [
+    'eyebrow' => 'Dana RU · Maintenance',
+    'title' => 'KPI',
+    'subtitle' => 'Senarai KPI yang digunakan dalam Dana RU, termasuk status aktif.',
+    'filter' => false,
+    'below' => 'dana-ru.maintenance.kpi.partials.index-actions',
+])
+<x-dru.dash-card class="dd-results dd-us-results dd-fa-results dd-kp-results intro-y" title="Senarai KPI" subtitle="Cari, Filter mengikut status aktif, dan klik butang edit atau padam pada setiap baris.">
+    <div class="dd-results-wrap" id="hoverable-table">
+        <table class="table table-hover compact w-full" id="datatable">
+            <thead>
+                <tr>
+                    <th class="whitespace-nowrap">#</th>
+                    <th class="whitespace-nowrap">TITLE</th>
+                    <th class="whitespace-nowrap">STATUS</th>
+                    <th class="whitespace-nowrap">CREATED AT</th>
+                    <th class="whitespace-nowrap">UPDATED AT</th>
+                    <th class="whitespace-nowrap"><span class="visually-hidden">Tindakan</span></th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
     </div>
-    <div class="p-5" id="hoverable-table">
-        <div class="preview">
-            <div class="overflow-x-auto table-responsive">
-                <table class="table table-bordered table-hover compact" id="datatable">
-                    <thead>
-                        <tr>
-                            <th class="whitespace-nowrap">#</th>
-                            <th class="whitespace-nowrap">TITLE</th>
-                            <th class="whitespace-nowrap">STATUS</th>
-                            <th class="whitespace-nowrap">CREATED AT</th>
-                            <th class="whitespace-nowrap">UPDATED AT</th>
-                            <th class="whitespace-nowrap"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+</x-dru.dash-card>
 </div>
 @endslot
 @push('custom-js')
@@ -61,19 +65,20 @@
 
     function deleteData(id) {
         swal({
-            title: 'Confirm?',
-            text: "Are you sure to delete this data?",
+            title: 'Padam KPI ini?',
+            text: "Data KPI ini akan dipadam.",
             type: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
             cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, process it!'
+            confirmButtonText: 'Ya, padam',
+            cancelButtonText: 'Batal'
             }).then((result) => {
                 if (result.value) {
                     window.location.href = window.location.origin + '/dana-ru/maintenance/kpi/delete/'+id;
                     swal({
-                        title: 'Processing',
-                        text: "It might take a few minutes to process.",
+                        title: 'Memproses',
+                        text: "Proses ini mungkin mengambil masa beberapa minit.",
                         allowOutsideClick: false,
                         allowEscapeKey: false,
                         allowEnterKey: false,

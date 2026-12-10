@@ -3,34 +3,38 @@
 @slot("submodule") Asas Agihan @endslot
 @include('dana-ru.partials.datatables')
 @push('custom-css')
-<link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=36" rel="stylesheet" />
 @endpush
 @slot("content")
-<x-title >Asas Agihan</x-title>
-<div class="intro-y box mt-6">
-    <div class="d-flex p-5 align-item-center border-bottom border-gray-200 dark-border-dark-5">
-        <a href="{{ route('dana-ru.maintenance.asas-agihan.create') }}" class="btn btn-primary me-4"><i data-feather="plus" class="d-none d-sm-block w-4 h-4 me-2"></i>Asas Agihan</a>
+{{-- Maintenance · Asas Agihan list. Styled from dru-dashboard.css: reuses the Maintenance User/Faculty list styles (.dd-us pills + edit button, .dd-fa delete button) + the copy-to-KPI button
+     under .dd-kp. #datatable and its initDruTable (dru.selects Active/Not Active filter, ajax, columns, columnDefs, drawCallback) are unchanged; copyToKPI() / deleteData()
+     keep their URLs (text in Malay). Pills and buttons come from DatatableController::mainKpi and are restyled in CSS only. --}}
+<div class="dru-dash dd-us dd-fa dd-kp dd-kp-aa">
+@include('dana-ru.dashboard.partials.header', [
+    'eyebrow' => 'Dana RU · Maintenance',
+    'title' => 'Asas Agihan',
+    'subtitle' => 'Senarai asas agihan yang digunakan untuk pengiraan agihan, termasuk status aktif.',
+    'filter' => false,
+    'below' => 'dana-ru.maintenance.main-kpi.partials.index-actions',
+])
+<x-dru.dash-card class="dd-results dd-us-results dd-fa-results dd-kp-results intro-y" title="Senarai Asas Agihan" subtitle="Cari, Filter mengikut status aktif, dan klik butang pada setiap baris untuk simpan sebagai KPI, edit atau padam.">
+    <div class="dd-results-wrap" id="hoverable-table">
+        <table class="table table-hover compact w-full" id="datatable">
+            <thead>
+                <tr>
+                    <th class="whitespace-nowrap">#</th>
+                    <th class="whitespace-nowrap">TITLE</th>
+                    <th class="whitespace-nowrap">STATUS</th>
+                    <th class="whitespace-nowrap">CREATED AT</th>
+                    <th class="whitespace-nowrap">UPDATED AT</th>
+                    <th class="whitespace-nowrap"><span class="visually-hidden">Tindakan</span></th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
     </div>
-    <div class="p-5" id="hoverable-table">
-        <div class="preview">
-            <div class="overflow-x-auto table-responsive">
-                <table class="table table-bordered table-hover compact" id="datatable">
-                    <thead>
-                        <tr>
-                            <th class="whitespace-nowrap">#</th>
-                            <th class="whitespace-nowrap">TITLE</th>
-                            <th class="whitespace-nowrap">STATUS</th>
-                            <th class="whitespace-nowrap">CREATED AT</th>
-                            <th class="whitespace-nowrap">UPDATED AT</th>
-                            <th class="whitespace-nowrap"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+</x-dru.dash-card>
 </div>
 @endslot
 @push('custom-js')
@@ -81,26 +85,27 @@
                 toastr_alert('success', 'KPI telah berjaya disimpan.')
             },
             error: function(data) {
-                toastr_alert('error', 'Something went wrong.')
+                toastr_alert('error', 'Ralat berlaku. Sila cuba lagi.')
             }
         });
     }
 
     function deleteData(id) {
         swal({
-            title: 'Confirm?',
-            text: "Are you sure to delete this data?",
+            title: 'Padam asas agihan ini?',
+            text: "Data asas agihan ini akan dipadam.",
             type: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
             cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, process it!'
+            confirmButtonText: 'Ya, padam',
+            cancelButtonText: 'Batal'
             }).then((result) => {
                 if (result.value) {
                     window.location.href = window.location.origin + '/dana-ru/maintenance/asas-agihan/delete/'+id;
                     swal({
-                        title: 'Processing',
-                        text: "It might take a few minutes to process.",
+                        title: 'Memproses',
+                        text: "Proses ini mungkin mengambil masa beberapa minit.",
                         allowOutsideClick: false,
                         allowEscapeKey: false,
                         allowEnterKey: false,
