@@ -3,50 +3,50 @@
 @slot("submodule") Tabung Agihan @endslot
 @include('dana-ru.partials.datatables')
 @push('custom-css')
-<link href="https://unpkg.com/filepond/dist/filepond.css" rel="stylesheet">
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=35" rel="stylesheet" />
 @endpush
 @slot("content")
-<x-title >Tabung Agihan</x-title>
-<div class="intro-y box mt-6">
-    <div class="d-flex p-5 align-item-center border-bottom border-gray-200 dark-border-dark-5">
-        <a href="{{ route('dana-ru.maintenance.tabung-agihan.create') }}" class="btn btn-primary me-4"><i data-feather="plus" class="d-none d-sm-block w-4 h-4 me-2"></i>Tabung Agihan</a>
-        <button class="btn btn-warning me-4" onclick="activate()"><i data-feather="target" class="d-none d-sm-block w-4 h-4 me-2"></i>Activate All</button>
+{{-- Maintenance · Tabung Agihan list. Styled from dru-dashboard.css: reuses the Maintenance User/Faculty/Tabung Induk list styles (.dd-us pills + edit button,
+     .dd-fa delete button and links, .dd-ti legend and red/amber rows) plus .dd-ta for the Temporary pill and the missing faculty / tabung induk links.
+     #datatable and its initDruTable (dru.selects Draft/Done and Active/Not Active/Temporary filters, ajax, columns, columnDefs, createdRow) are unchanged;
+     activate() / deleteData() keep their URLs (text in Malay). Pills and buttons come from DatatableController::distFund and are restyled in CSS only. --}}
+<div class="dru-dash dd-us dd-fa dd-ti dd-ta">
+@include('dana-ru.dashboard.partials.header', [
+    'eyebrow' => 'Dana RU · Maintenance',
+    'title' => 'Tabung Agihan',
+    'subtitle' => 'Senarai tabung agihan mengikut fakulti, projek dan tabung induk, termasuk status migrasi (Draft / Done) dan status aktif.',
+    'filter' => false,
+    'below' => 'dana-ru.maintenance.dist-fund.partials.index-actions',
+])
+<x-dru.dash-card class="dd-results dd-us-results dd-fa-results dd-ti-results dd-ta-results intro-y" title="Senarai Tabung Agihan" subtitle="Cari, Filter mengikut status migrasi atau status aktif, dan klik butang edit atau padam pada setiap baris.">
+    <div class="dd-ti-legend" role="note">
+        <span class="dd-ti-legenditem"><span class="bg-theme-6 bg-opacity-20 dd-ti-swatch dd-ti-swatch--bad" aria-hidden="true"></span><span>Tabung agihan masih belum mempunyai fakulti atau tabung induk.</span></span>
+        <span class="dd-ti-legenditem"><span class="bg-warning bg-opacity-20 dd-ti-swatch" aria-hidden="true"></span><span>Tabung agihan masih berstatus draft.</span></span>
     </div>
-    <div class="mb-n6 intro-y p-5">
-        <div class="alert alert-secondary-soft text-gray-800 alert-dismissible fade show d-flex align-items-center" role="alert">
-            <div class="bg-theme-6 bg-opacity-20 w-12 h-4 align-items-center px-2 me-2"></div>
-            <span>Tabung agihan masih belum mempunyai fakulti atau tabung induk.</span>
-            <div class="bg-warning bg-opacity-20 w-12 h-4 align-items-center px-2 me-2 ms-8"></div>
-            <span>Tabung agihan masih berstatus draft.</span>
-        </div>
+    <div class="dd-results-wrap" id="hoverable-table">
+        <table class="table table-hover compact w-full" id="datatable">
+            <thead>
+                <tr>
+                    <th class="whitespace-nowrap">#</th>
+                    <th class="whitespace-nowrap">TITLE</th>
+                    <th class="whitespace-nowrap">PROGRAM</th>
+                    <th class="whitespace-nowrap">BPKI</th>
+                    <th class="whitespace-nowrap">FAKULTY</th>
+                    <th class="whitespace-nowrap">PROJECT</th>
+                    <th class="whitespace-nowrap">SUBPROJECT</th>
+                    <th class="whitespace-nowrap">TABUNG INDUK</th>
+                    <th class="whitespace-nowrap">MIGRATION STATUS</th>
+                    <th class="whitespace-nowrap">STATUS</th>
+                    <th class="whitespace-nowrap">CREATED AT</th>
+                    <th class="whitespace-nowrap">UPDATED AT</th>
+                    <th class="whitespace-nowrap"><span class="visually-hidden">Tindakan</span></th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
     </div>
-    <div class="p-5" id="hoverable-table">
-        <div class="preview">
-            <div class="overflow-x-auto table-responsive">
-                <table class="table table-bordered table-hover compact" id="datatable">
-                    <thead>
-                        <tr>
-                            <th class="whitespace-nowrap">#</th>
-                            <th class="whitespace-nowrap">TITLE</th>
-                            <th class="whitespace-nowrap">PROGRAM</th>
-                            <th class="whitespace-nowrap">BPKI</th>
-                            <th class="whitespace-nowrap">FAKULTY</th>
-                            <th class="whitespace-nowrap">PROJECT</th>
-                            <th class="whitespace-nowrap">SUBPROJECT</th>
-                            <th class="whitespace-nowrap">TABUNG INDUK</th>
-                            <th class="whitespace-nowrap">MIGRATION STATUS</th>
-                            <th class="whitespace-nowrap">STATUS</th>
-                            <th class="whitespace-nowrap">CREATED AT</th>
-                            <th class="whitespace-nowrap">UPDATED AT</th>
-                            <th class="whitespace-nowrap"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+</x-dru.dash-card>
 </div>
 @endslot
 @push('custom-js')
@@ -94,19 +94,20 @@
 
     function activate() {
         swal({
-            title: 'Confirm?',
-            text: "Are you sure to process the data?",
+            title: 'Aktifkan semua?',
+            text: "Semua tabung agihan akan diaktifkan.",
             type: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
             cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, process it!'
+            confirmButtonText: 'Ya, aktifkan',
+            cancelButtonText: 'Batal'
             }).then((result) => {
                 if (result.value) {
                     window.location.href = window.location.origin + '/dana-ru/maintenance/tabung-agihan/activate-all';
                     swal({
-                        title: 'Processing',
-                        text: "It might take a few minutes to process.",
+                        title: 'Memproses',
+                        text: "Proses ini mungkin mengambil masa beberapa minit.",
                         allowOutsideClick: false,
                         allowEscapeKey: false,
                         allowEnterKey: false,
@@ -118,19 +119,20 @@
 
     function deleteData(id) {
         swal({
-            title: 'Confirm?',
-            text: "Are you sure to delete this data?",
+            title: 'Padam tabung agihan ini?',
+            text: "Data tabung agihan ini akan dipadam.",
             type: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
             cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, process it!'
+            confirmButtonText: 'Ya, padam',
+            cancelButtonText: 'Batal'
             }).then((result) => {
                 if (result.value) {
                     window.location.href = window.location.origin + '/dana-ru/maintenance/tabung-agihan/delete/'+id;
                     swal({
-                        title: 'Processing',
-                        text: "It might take a few minutes to process.",
+                        title: 'Memproses',
+                        text: "Proses ini mungkin mengambil masa beberapa minit.",
                         allowOutsideClick: false,
                         allowEscapeKey: false,
                         allowEnterKey: false,

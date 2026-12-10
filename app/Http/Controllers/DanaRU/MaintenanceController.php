@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\DanaRU\DruMainFund;
 use App\Models\DanaRU\DruDistFund;
 use App\Models\DanaRU\DruProject;
+use App\Models\DanaRU\DruDistributionPlanForm;
 use App\Models\DanaRU\DruKpiTemplate;
 use App\Models\User;
 use App\Models\Parameter;
@@ -14,6 +15,7 @@ use App\Models\Status;
 use App\Models\MasterList\MasterlistDruYear;
 use App\Http\Controllers\DatatableController;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Validator;
 
 class MaintenanceController extends Controller
@@ -317,7 +319,7 @@ class MaintenanceController extends Controller
             'status.required' => 'Sila pilih status.',
         ]);
         $tabung_induk = getMainFundByFormula($request->code, $request->code_2);
-        $main_fund = DruMainFund::where('code', $tabung_induk)->first();
+        $main_fund = self::registeredMainFundOrFail($tabung_induk);
         $dist_fund = new DruDistFund;
         $dist_fund->title = $request->title;
         $dist_fund->faculty_code = $request->faculty_code;
@@ -333,8 +335,21 @@ class MaintenanceController extends Controller
         return redirect()->route('dana-ru.maintenance.tabung-agihan');
     }
 
+    // The tabung induk a tabung agihan code maps to must be registered; otherwise send the user back with an error under the code field
+    private static function registeredMainFundOrFail($tabung_induk){
+        $main_fund = $tabung_induk !== '' && $tabung_induk !== null ? DruMainFund::where('code', $tabung_induk)->first() : null;
+        if (!$main_fund) {
+            throw ValidationException::withMessages([
+                'code' => $tabung_induk !== '' && $tabung_induk !== null
+                    ? "Tabung induk {$tabung_induk} belum didaftarkan. Sila daftar di Maintenance → Tabung Induk dahulu."
+                    : "Kod projek ini tidak memetakan kepada mana-mana tabung induk. Sila semak kod projek dan subprojek.",
+            ]);
+        }
+        return $main_fund;
+    }
+
     public function tabungAgihanEdit($id){
-        $dist_fund = DruDistFund::find($id);
+        $dist_fund = DruDistFund::findOrFail($id);
         return view('dana-ru.maintenance.dist-fund.edit', compact('dist_fund'));
     }
 
@@ -363,8 +378,8 @@ class MaintenanceController extends Controller
         ]);
 
         $tabung_induk = getMainFundByFormula($request->code, $request->code_2);
-        $main_fund = DruMainFund::where('code', $tabung_induk)->first();
-        $dist_fund = DruDistFund::find($id);
+        $main_fund = self::registeredMainFundOrFail($tabung_induk);
+        $dist_fund = DruDistFund::findOrFail($id);
         $dist_fund->title = $request->title;
         $dist_fund->faculty_code = $request->faculty_code;
         $dist_fund->code = $request->code;
@@ -380,7 +395,15 @@ class MaintenanceController extends Controller
     }
 
     public function tabungAgihanDelete($id){
-        $main_fund = DruDistFund::find($id)->delete();
+        $dist_fund = DruDistFund::findOrFail($id);
+        // Still used by cadangan agihan forms: project_id (the form's tabung agihan) or project_id_transfer (agihan semula target)
+        $in_use = DruDistributionPlanForm::where('project_id', $dist_fund->id)
+            ->orWhere('project_id_transfer', $dist_fund->id)->exists();
+        if ($in_use) {
+            session()->flash('error', "Tabung agihan ini masih digunakan dalam cadangan agihan; tidak boleh dipadam.");
+            return redirect()->route('dana-ru.maintenance.tabung-agihan');
+        }
+        $dist_fund->delete();
         session()->flash('success', "Tabung Agihan telah berjaya dipadam.");
         return redirect()->route('dana-ru.maintenance.tabung-agihan');
     }
@@ -395,13 +418,14 @@ class MaintenanceController extends Controller
             $join->on('dmf.code', '=', 'ddf.tabung_induk');
         })
         ->where('ddf.is_draft', 1)
+        // chunk on ddf.id: a bare "id" is ambiguous with the joined parameters/dru_main_funds tables
         ->chunkById(100, function ($chunks) {
             foreach ($chunks as $chunk) {
                 DruDistFund::where('id', $chunk->id)
                     ->update(['is_draft' => 0]);
             }
-        });
-        session()->flash('success', "Data is successfully activated");
+        }, 'ddf.id', 'id');
+        session()->flash('success', "Semua tabung agihan draf telah berjaya diaktifkan.");
         return back();
     }
     

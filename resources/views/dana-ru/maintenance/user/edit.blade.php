@@ -2,7 +2,7 @@
 @slot("module") Maintenance @endslot
 @slot("submodule") User @endslot
 @push('custom-css')
-<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=34" rel="stylesheet" />
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=35" rel="stylesheet" />
 @endpush
 @slot('content')
 {{-- Maintenance · Kemas Kini Pengguna. Styled from dru-dashboard.css (.dd-us-form + the .dd-borang cards/action bar and the fillable vs read-only field styles).

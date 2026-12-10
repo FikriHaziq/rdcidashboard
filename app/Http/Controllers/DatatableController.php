@@ -358,6 +358,8 @@ class DatatableController extends Controller
             return DataTables::of($query)
             ->setTotalRecords($total)
             ->addIndexColumn()
+            ->editColumn('ddf_created_at', fn ($row) => $row->ddf_created_at ? \Carbon\Carbon::parse($row->ddf_created_at)->format('d/m/Y h:i:s A') : '')
+            ->editColumn('ddf_updated_at', fn ($row) => $row->ddf_updated_at ? \Carbon\Carbon::parse($row->ddf_updated_at)->format('d/m/Y h:i:s A') : '')
             ->addColumn('draft', function ($row) {
                 if($row->ddf_is_draft) $html = '<div class="bg-warning bg-opacity-60 rounded-pill justify-content-center fs-xs text-white d-flex align-items-center px-2 ms-1">Draft</div>';
                 else $html = '<div class="bg-theme-1 bg-opacity-60 rounded-pill justify-content-center fs-xs text-white d-flex align-items-center px-2 ms-1">Done</div>';
