@@ -3,7 +3,7 @@
 @slot("submodule") Faculty @endslot
 @include('dana-ru.partials.datatables')
 @push('custom-css')
-<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=34" rel="stylesheet" />
+<link href="{{ asset('theme/css/dru-dashboard.css') }}?v=35" rel="stylesheet" />
 @endpush
 @slot("content")
 {{-- Maintenance · Faculty list. Styled from dru-dashboard.css: reuses the Maintenance User list styles (.dd-us / .dd-us-results: results card, soft pills,
