@@ -9,6 +9,9 @@ use App\Models\DanaRU\DruDistFund;
 use App\Models\DanaRU\DruProject;
 use App\Models\DanaRU\DruDistributionPlanForm;
 use App\Models\DanaRU\DruKpiTemplate;
+use App\Models\DanaRU\DruKpi;
+use App\Models\DanaRU\DruKpiPic;
+use App\Models\DanaRU\DruExpensesRecord;
 use App\Models\User;
 use App\Models\Parameter;
 use App\Models\Status;
@@ -429,6 +432,14 @@ class MaintenanceController extends Controller
         return back();
     }
     
+    // A KPI template (Asas Agihan or KPI) is in use while any cadangan agihan KPI row (dru_kpis: asas agihan and KPI lines,
+    // dru_kpi_pics: PIC KPI lines) or laporan perbelanjaan record (dru_expenses_records) points at it
+    private static function kpiTemplateInUse($id){
+        return DruKpi::where('kpi_template_id', $id)->exists()
+            || DruKpiPic::where('kpi_template_id', $id)->exists()
+            || DruExpensesRecord::where('kpi_template_id', $id)->exists();
+    }
+
     public function asasAgihanIndex(Request $request){
         if ($request->ajax()) {
             return DatatableController::mainKpi();
@@ -443,9 +454,12 @@ class MaintenanceController extends Controller
     public function asasAgihanStore(Request $request){
         $request->validate([
             'title' => 'required',
+            'active' => 'required|in:Y,N',
         ],
         [
             'title.required' => 'Sila isi tajuk.',
+            'active.required' => 'Sila pilih status.',
+            'active.in' => 'Status tidak sah.',
         ]);
         $main_kpi = new DruKpiTemplate;
         $main_kpi->title = $request->title;
@@ -458,18 +472,21 @@ class MaintenanceController extends Controller
     }
 
     public function asasAgihanEdit($id){
-        $main_kpi = DruKpiTemplate::find($id);
+        $main_kpi = DruKpiTemplate::where('type', 'main')->findOrFail($id);
         return view('dana-ru.maintenance.main-kpi.edit', compact('main_kpi'));
     }
 
     public function asasAgihanUpdate($id, Request $request){
         $request->validate([
             'title' => 'required',
+            'active' => 'required|in:Y,N',
         ],
         [
             'title.required' => 'Sila isi tajuk.',
+            'active.required' => 'Sila pilih status.',
+            'active.in' => 'Status tidak sah.',
         ]);
-        $main_kpi = DruKpiTemplate::find($id);
+        $main_kpi = DruKpiTemplate::where('type', 'main')->findOrFail($id);
         $main_kpi->title = $request->title;
         $main_kpi->active = $request->active;
         $main_kpi->updated_at = now();
@@ -479,7 +496,12 @@ class MaintenanceController extends Controller
     }
 
     public function asasAgihanDelete($id){
-        $main_kpi = DruKpiTemplate::find($id)->delete();
+        $main_kpi = DruKpiTemplate::where('type', 'main')->findOrFail($id);
+        if (self::kpiTemplateInUse($main_kpi->id)) {
+            session()->flash('error', "Asas agihan ini masih digunakan dalam cadangan agihan atau laporan perbelanjaan; tidak boleh dipadam. Tukar status kepada Not Active jika tidak mahu digunakan lagi.");
+            return redirect()->route('dana-ru.maintenance.asas-agihan');
+        }
+        $main_kpi->delete();
         session()->flash('success', "Asas Agihan telah berjaya dipadam.");
         return redirect()->route('dana-ru.maintenance.asas-agihan');
     }
@@ -498,9 +520,12 @@ class MaintenanceController extends Controller
     public function kpiStore(Request $request){
         $request->validate([
             'title' => 'required',
+            'active' => 'required|in:Y,N',
         ],
         [
             'title.required' => 'Sila isi tajuk.',
+            'active.required' => 'Sila pilih status.',
+            'active.in' => 'Status tidak sah.',
         ]);
         $kpi = new DruKpiTemplate;
         $kpi->title = $request->title;
@@ -513,18 +538,21 @@ class MaintenanceController extends Controller
     }
 
     public function kpiEdit($id){
-        $kpi = DruKpiTemplate::find($id);
+        $kpi = DruKpiTemplate::where('type', 'kpi')->findOrFail($id);
         return view('dana-ru.maintenance.kpi.edit', compact('kpi'));
     }
 
     public function kpiUpdate($id, Request $request){
         $request->validate([
             'title' => 'required',
+            'active' => 'required|in:Y,N',
         ],
         [
             'title.required' => 'Sila isi tajuk.',
+            'active.required' => 'Sila pilih status.',
+            'active.in' => 'Status tidak sah.',
         ]);
-        $kpi = DruKpiTemplate::find($id);
+        $kpi = DruKpiTemplate::where('type', 'kpi')->findOrFail($id);
         $kpi->title = $request->title;
         $kpi->active = $request->active;
         $kpi->updated_at = now();
@@ -534,7 +562,12 @@ class MaintenanceController extends Controller
     }
 
     public function kpiDelete($id){
-        $kpi = DruKpiTemplate::find($id)->delete();
+        $kpi = DruKpiTemplate::where('type', 'kpi')->findOrFail($id);
+        if (self::kpiTemplateInUse($kpi->id)) {
+            session()->flash('error', "KPI ini masih digunakan dalam cadangan agihan atau laporan perbelanjaan; tidak boleh dipadam. Tukar status kepada Not Active jika tidak mahu digunakan lagi.");
+            return redirect()->route('dana-ru.maintenance.kpi');
+        }
+        $kpi->delete();
         session()->flash('success', "KPI telah berjaya dipadam.");
         return redirect()->route('dana-ru.maintenance.kpi');
     }

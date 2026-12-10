@@ -405,6 +405,8 @@ class DatatableController extends Controller
         $query = $query->get();
             return DataTables::of($query)
             ->addIndexColumn()
+            ->editColumn('created_at', fn ($row) => $row->created_at ? \Carbon\Carbon::parse($row->created_at)->format('d/m/Y h:i:s A') : '')
+            ->editColumn('updated_at', fn ($row) => $row->updated_at ? \Carbon\Carbon::parse($row->updated_at)->format('d/m/Y h:i:s A') : '')
             ->addColumn('status_label', function ($row) {
                 if($row->active == 'Y') $html = '<div class="bg-theme-9 bg-opacity-60 rounded-pill justify-content-center fs-xs text-white d-flex align-items-center px-2 ms-1">Active</div>';
                 else $html = '<div class="bg-gray-600 rounded-pill justify-content-center fs-xs text-white d-flex align-items-center px-2 ms-1">Not Active</div>';
@@ -414,7 +416,8 @@ class DatatableController extends Controller
                 $copy_to_kpi_icon = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="feather feather-corner-right-up w-4 h-4"><polyline points="10 9 15 4 20 9"></polyline><path d="M4 20h7a4 4 0 0 0 4-4V4"></path></svg>';
                 $edit_icon ='<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="feather feather-edit w-4 h-4"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
                 $delete_icon = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash w-4 h-4"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
-                $html = '<button onclick="copyToKPI(`'.$row->title.'`)" class="btn btn-sm btn-warning-soft ms-2" data-toggle="tooltip" data-tippy-content="Simpan Sebagai KPI">'.$copy_to_kpi_icon.'</button>';
+                // The title goes in an escaped data attribute, so quotes, backticks or ${...} in it can't break the button or run script
+                $html = '<button onclick="copyToKPI(this.dataset.title)" data-title="'.e($row->title).'" class="btn btn-sm btn-warning-soft ms-2" data-toggle="tooltip" data-tippy-content="Simpan Sebagai KPI">'.$copy_to_kpi_icon.'</button>';
                 $html .= '<a href="'.route('dana-ru.maintenance.asas-agihan.edit', $row->id).'" class="btn btn-sm btn-primary ms-2">'.$edit_icon.'</a>';
                 $html .= '<button onclick="deleteData('.$row->id.')" class="btn btn-sm btn-danger ms-2">'.$delete_icon.'</button>';
                 return $html;
@@ -436,6 +439,8 @@ class DatatableController extends Controller
         $query = $query->get();
             return DataTables::of($query)
             ->addIndexColumn()
+            ->editColumn('created_at', fn ($row) => $row->created_at ? \Carbon\Carbon::parse($row->created_at)->format('d/m/Y h:i:s A') : '')
+            ->editColumn('updated_at', fn ($row) => $row->updated_at ? \Carbon\Carbon::parse($row->updated_at)->format('d/m/Y h:i:s A') : '')
             ->addColumn('status_label', function ($row) {
                 if($row->active == 'Y') $html = '<div class="bg-theme-9 bg-opacity-60 rounded-pill justify-content-center fs-xs text-white d-flex align-items-center px-2 ms-1">Active</div>';
                 else $html = '<div class="bg-gray-600 rounded-pill justify-content-center fs-xs text-white d-flex align-items-center px-2 ms-1">Not Active</div>';
